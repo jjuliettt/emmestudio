@@ -1,4 +1,7 @@
 import { EMAIL } from "@/lib/contacts";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { SIGNATURE_CID, clientEmailHtml } from "@/lib/emailTemplate";
 import { GUIDE_CATEGORIES, isValidEmail } from "@/lib/forms";
 import { field, resendConfig, sendEmail } from "@/lib/resend";
 
@@ -6,6 +9,22 @@ import { field, resendConfig, sendEmail } from "@/lib/resend";
 // 1. a chi la chiede: ringraziamento (per ora senza allegato)
 // 2. a Elisa (CONTACT_TO_EMAIL): i dati compilati nel modulo
 // Variabili: vedi lib/resend.ts
+// la firma in crema, dentro l'email (public/images/email-signature.png)
+async function signatureAttachment() {
+  try {
+    const file = path.join(process.cwd(), "public/images/email-signature.png");
+    return [
+      {
+        filename: "signature.png",
+        content: (await fs.readFile(file)).toString("base64"),
+        contentId: SIGNATURE_CID,
+      },
+    ];
+  } catch {
+    return undefined; // senza firma l'email parte lo stesso
+  }
+}
+
 export async function POST(request: Request) {
   const config = resendConfig();
   if (!config) {
@@ -29,19 +48,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
 
+  // lo stesso testo in HTML (colori del sito, firma, contatti) e in semplice
+  const paragraphs = [
+    "Thank you for getting in touch! You'll find the price list you requested attached to this email.",
+    `If you have any other questions, don't hesitate to write to me at ${EMAIL}.`,
+  ];
   const toRequester = await sendEmail(config, {
     to: email,
     replyTo: config.owner,
     subject: "EM Photo | Pricing",
-    text: [
-      `Hi ${firstName},`,
-      "",
-      "Thank you for getting in touch! You'll find the price list you requested attached to this email.",
-      "",
-      `If you have any other questions, don't hesitate to write to me at ${EMAIL}.`,
-      "",
-      "Elisa",
-    ].join("\n"),
+    text: [`Hi ${firstName},`, "", ...paragraphs.flatMap((p) => [p, ""]), "Elisa"].join("\n"),
+    html: clientEmailHtml({ firstName, paragraphs }),
+    attachments: await signatureAttachment(),
   });
   if (!toRequester) return Response.json({ error: "send-failed" }, { status: 502 });
 

@@ -8,13 +8,16 @@
 //   resta l'indirizzo di prova di Resend
 const FROM_DEFAULT = "Elisa Massetti Photo <onboarding@resend.dev>";
 
-export type Attachment = { filename: string; content: string }; // content in base64
+// content in base64; contentId: l'immagine si vede dentro l'email (cid:…)
+export type Attachment = { filename: string; content: string; contentId?: string };
 
 type Email = {
   to: string;
   subject: string;
-  // solo testo semplice: niente HTML costruito con quello che scrive l'utente
+  // sempre il testo semplice; l'HTML (facoltativo) solo da modelli nostri,
+  // con i dati dell'utente già protetti (vedi emailTemplate.ts)
   text: string;
+  html?: string;
   replyTo?: string;
   attachments?: Attachment[];
 };
@@ -42,7 +45,11 @@ export async function sendEmail(
       reply_to: email.replyTo,
       subject: email.subject,
       text: email.text,
-      attachments: email.attachments,
+      html: email.html,
+      attachments: email.attachments?.map(({ contentId, ...rest }) => ({
+        ...rest,
+        ...(contentId ? { content_id: contentId } : {}),
+      })),
     }),
   });
   if (!response.ok) {
