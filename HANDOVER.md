@@ -106,7 +106,7 @@ Best for: swapping photos, editing texts, prices and reviews.
 
 **To replace or add a photo:**
 
-1. Go to the folder (for most photos `public/assets/REPLACE-ME/`).
+1. Go to the folder (for most photos `public/photos/`).
 2. Click **Add file → Upload files** and drag in the new file. To replace a
    photo, the new file must have **exactly the same name**, including
    capitals and the extension (`.jpg`, `.png`).
@@ -180,7 +180,7 @@ emmestudio/
 ├── CLAUDE.md                    ← house rules Claude Code reads automatically
 ├── package.json                 ← project name, scripts and libraries
 ├── public/                      ← files served as they are (photos)
-│   ├── assets/REPLACE-ME/       ← photos and images meant to be swapped (+ README.md)
+│   ├── photos/                  ← photos and images meant to be swapped (+ README.md)
 │   ├── images/hero/             ← the 5 photos at the top of the home page
 │   ├── images/portfolio/        ← the "Private People" cover
 │   └── fonts/                   ← IGNORED by git on purpose (see section 14)
@@ -246,7 +246,7 @@ All three use one template: `src/app/portfolio/[category]/page.tsx`.
 "Back to portfolio", the title, a photo grid (2 columns on phones, 3 on
 bigger screens; tap a photo to see it full screen), links to the other two
 categories, and the booking box. The photos come from the files in
-`public/assets/REPLACE-ME/` (see [7.2](#72-photos-of-the-category-pages)).
+`public/photos/` (see [7.2](#72-photos-of-the-category-pages)).
 
 ### Prices: `/prices` → `src/app/prices/page.tsx`
 
@@ -272,7 +272,7 @@ Quick index:
 
 | I want to change… | File | What to look for |
 |---|---|---|
-| Signature, "Selected Work", my About photo, review photos, category photos | `public/assets/REPLACE-ME/` | replace the file, same name |
+| Signature, "Selected Work", my About photo, review photos, category photos | `public/photos/` | replace the file, same name |
 | Hero photos | `public/images/hero/` + `src/components/Hero/Hero.tsx` | `SLIDES`, `PHOTO_2`, `PHOTO_3` |
 | The three changing words in the hero | `src/components/Hero/Hero.tsx` | `ADJECTIVES` |
 | About text | `src/components/About/About.tsx` | `TEXT` |
@@ -289,22 +289,23 @@ Quick index:
 | Tab titles and Google descriptions | `metadata` at the top of each page, default in `src/app/layout.tsx` | |
 | Emails the forms send | `src/app/api/contact/route.ts`, `src/app/api/price-guide/route.ts` | |
 
-### 7.1 Swap a photo in REPLACE-ME
+### 7.1 Swap a photo in public/photos
 
-`public/assets/REPLACE-ME/` holds everything that was planned to be replaced.
+`public/photos/` holds everything that was planned to be replaced.
 Put a new file there with **exactly the same name** and it is used, with no
 code to change. The `README.md` in that folder lists every file.
 
 | File | What it is |
 |---|---|
-| `REPLACE-ME_photo-elisa.jpg` | Your photo in About. Landscape 3:2 (for example 1500 × 1000). Already your real photo. |
-| `REPLACE-ME_signature.png` | Signature over that photo. Transparent PNG, ink in `#3B2A22`. Already your real signature. |
-| `REPLACE-ME_hw-selected-work.png` | Handwritten "Selected Work". Transparent PNG, ink in `#3B2A22`. Already the real one. |
-| `REPLACE-ME_review-01.jpg` … `-04.jpg` | Review photos, in order: Hania, Paulina, Tawake, Prof. Tacik. Shown as a 56 px circle, so a square of 240 to 400 px is enough. **Currently placeholders with initials.** |
-| `REPLACE-ME_private-NN.jpg`, `REPLACE-ME_events-NN.jpg`, `REPLACE-ME_small-businesses-NN.jpg` | Photos of the category pages. **Currently placeholders** (copies of the hero photos). |
+| `photo-elisa.jpg` | Your photo in About. Landscape 3:2 (for example 1500 × 1000). Already your real photo. |
+| `signature.png` | Signature over that photo. Transparent PNG, ink in `#3B2A22`. Already your real signature. |
+| `hw-selected-work.png` | Handwritten "Selected Work". Transparent PNG, ink in `#3B2A22`. Already the real one. |
+| `review-01.jpg` … `-04.jpg` | Review photos, in order: Hania, Paulina, Tawake, Prof. Tacik. Shown as a 56 px circle, so a square of 240 to 400 px is enough. **Currently placeholders with initials.** |
+| `private-NN.jpg`, `events-NN.jpg`, `small-businesses-NN.jpg` | Photos of the category pages. **Currently placeholders** (copies of the hero photos). |
 
-The names say "REPLACE-ME" so placeholders are easy to spot. Real files can
-keep that name. Renaming them would need a code change.
+The folder was called `REPLACE-ME` until December 2026, with every name
+starting `REPLACE-ME_`; now it is `photos` and the names are plain. Keep the
+names exactly as they are: renaming them would need a code change.
 
 If a file is missing, the site falls back to something:
 - the About photo shows a placeholder;
@@ -313,7 +314,7 @@ If a file is missing, the site falls back to something:
 
 ### 7.2 Photos of the category pages
 
-- Name them `REPLACE-ME_<category>-01.jpg`, `-02.jpg`, `-03.jpg` … where
+- Name them `<category>-01.jpg`, `-02.jpg`, `-03.jpg` … where
   `<category>` is `private`, `events` or `small-businesses`.
 - They appear **in number order**, each in **its own shape** (portrait and
   landscape can be mixed; nothing is cropped).
@@ -382,7 +383,7 @@ are further down in the same file.
 File: `src/components/Reviews/Reviews.tsx`, list `REVIEWS`. Each review has
 `quote` (without quote marks, which the site adds), `name`, `label` (the line
 under the name) and `src` (the photo). To add a fifth review, copy one block
-`{ … },`, change it, and add a photo `REPLACE-ME_review-05.jpg`. The dots
+`{ … },`, change it, and add a photo `review-05.jpg`. The dots
 update by themselves.
 
 ### 7.7 Prices, packages and FAQ
@@ -435,7 +436,7 @@ Google may show under the link). The default for the whole site is in
 1. In `src/lib/portfolioCategories.ts`, add a block to
    `PORTFOLIO_CATEGORIES` with `href: "/portfolio/<new-name>"` (lowercase,
    words joined with `-`).
-2. Add the photos `public/assets/REPLACE-ME/REPLACE-ME_<new-name>-01.jpg`,
+2. Add the photos `public/photos/<new-name>-01.jpg`,
    `-02.jpg` …
 
 The cover appears on Home and Portfolio, and its page is created
@@ -464,7 +465,7 @@ matters on phones.
   repository is public. Most export tools (Lightroom: Metadata → "Copyright
   Only", "Remove Location Info") can strip it.
 - **Names:** no spaces or accents. Use lowercase and dashes, like
-  `events-cover.jpg`. For REPLACE-ME files, use the exact name.
+  `events-cover.jpg`. For files in `public/photos/`, use the exact name.
 - **Permission:** only publish photos of people (and logos) you're allowed to
   use. The repository is public, so anything added to it can be seen and
   downloaded, even before it's on a page.
@@ -651,9 +652,9 @@ On the **Vercel preview**, on your phone, check:
    `src/components/Booking/Booking.tsx`). It needs a 2:3 portrait photo.
    Put it in `public/images/` and set `PHOTO_SRC` to its path, for example
    `"/images/booking.jpg"`.
-3. **Category page photos**: copies of the hero photos (`REPLACE-ME_private-NN`
+3. **Category page photos**: copies of the hero photos (`private-NN`
    and so on). See [7.2](#72-photos-of-the-category-pages).
-4. **Review photos**: initials (`REPLACE-ME_review-01` … `-04`).
+4. **Review photos**: initials (`review-01` … `-04`).
 5. **Instagram**: hidden until `INSTAGRAM` is set in `src/lib/contacts.ts`.
 
 **Email and domain**

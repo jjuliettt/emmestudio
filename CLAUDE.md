@@ -74,9 +74,9 @@ phone afterwards and asks for changes if needed.
 
 ## Content
 
-- Swappable images are in `public/assets/REPLACE-ME/` and are picked up by
+- Swappable images are in `public/photos/` and are picked up by
   file name; see the README there. Category pages show
-  `REPLACE-ME_<category>-NN.(jpg|png|webp)` in number order.
+  `<category>-NN.(jpg|png|webp)` in number order.
 - Texts sit at the top of each component or page, in constants such as
   `TEXT`, `REVIEWS`, `PRIVATE` and `FAQ`.
 - Code comments are in Italian; match the surrounding style.
@@ -87,8 +87,8 @@ Trust the code where the handover differs:
 - The categories are **Private People**, **Small Businesses** and
   **Companies & Events** everywhere (covers, page titles, Prices, both
   forms). The addresses are still `/portfolio/private` and
-  `/portfolio/events`, so the photos are still `REPLACE-ME_private-NN` and
-  `REPLACE-ME_events-NN`.
+  `/portfolio/events`, so the photos are still `private-NN` and
+  `events-NN`.
 - The three covers are Elisa's finished graphics (4:5 `.webp` in
   `public/images/portfolio/`); no more cat photos there. The booking photo
   is Elisa's (`public/images/booking.jpg`, 3:2, `PHOTO` in `Booking.tsx`):
@@ -105,7 +105,7 @@ Trust the code where the handover differs:
   `src/lib/portfolioCategories.ts`), a magazine-style photo layout chosen
   from each photo's shape (`src/components/Gallery/`), a cream full-screen
   view with an Info button (details from an optional `.txt` file with the
-  photo's name; see the README in `public/assets/REPLACE-ME/`), and
+  photo's name; see the README in `public/photos/`), and
   hand-drawn arrows to the previous/next category with "Back to home"
   underneath (`src/components/CategoryNav/`).
 - Real category photos since 27 October 2026 (21 Private People, 9 Small

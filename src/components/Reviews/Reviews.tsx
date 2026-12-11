@@ -8,7 +8,7 @@ type Review = {
   quote: string;
   name: string;
   label: string;
-  // foto (o logo): segnaposto in public/assets/REPLACE-ME/, da sostituire
+  // foto (o logo): segnaposto in public/photos/, da sostituire
   // con file dallo stesso nome
   src: string;
 };
@@ -20,28 +20,28 @@ const REVIEWS: Review[] = [
       "I was so nervous at first, but Elisa made me feel comfortable from the beginning. We found poses that felt natural to me, and she always checked that I liked how I looked in the photos. It made such a difference!",
     name: "Hania",
     label: "Private Client, Portrait Photography · Belgium",
-    src: "/assets/REPLACE-ME/REPLACE-ME_review-01.jpg",
+    src: "/photos/review-01.jpg",
   },
   {
     quote:
       "I loved how Elisa captured all those little moments happening in between the big ones. The photos felt so natural and spontaneous, and we could all just relax and be ourselves.",
     name: "Paulina",
     label: "Multicultural Centre of Krakow, Event Photography · Krakow, Poland",
-    src: "/assets/REPLACE-ME/REPLACE-ME_review-02.jpg",
+    src: "/photos/review-02.jpg",
   },
   {
     quote:
       "I absolutely loved the photos! I felt confident and empowered in them, and the whole experience was genuinely enjoyable. Elisa made it feel easy and natural.",
     name: "Tawake",
     label: "AUTO1 Group, Team Portrait Photography · Antwerp, Belgium",
-    src: "/assets/REPLACE-ME/REPLACE-ME_review-03.jpg",
+    src: "/photos/review-03.jpg",
   },
   {
     quote:
       "I hardly noticed Elisa was there, yet she captured such beautiful, natural moments. The photos really reflect the atmosphere of the conference without ever feeling staged.",
     name: "Prof. Tacik",
     label: "NOMOS Centre, Academic Conference Photography · Krakow, Poland",
-    src: "/assets/REPLACE-ME/REPLACE-ME_review-04.jpg",
+    src: "/photos/review-04.jpg",
   },
 ];
 

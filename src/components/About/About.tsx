@@ -2,13 +2,13 @@ import { publicFileExists } from "@/lib/publicFiles";
 import ReadMore from "./ReadMore";
 import styles from "./About.module.css";
 
-// File provvisori in public/assets/REPLACE-ME/: si sostituiscono con file
+// File provvisori in public/photos/: si sostituiscono con file
 // dallo stesso nome, senza toccare il codice (vedi il README lì dentro).
 // Foto 3:2: finché il file non c'è, resta la foto segnaposto di adesso.
-const PHOTO_FILE = "/assets/REPLACE-ME/REPLACE-ME_photo-elisa.jpg";
+const PHOTO_FILE = "/photos/photo-elisa.jpg";
 const PHOTO_PLACEHOLDER = "https://placecats.com/millie/1500/1000";
 // Firma: PNG con fondo trasparente
-const SIGNATURE_FILE = "/assets/REPLACE-ME/REPLACE-ME_signature.png";
+const SIGNATURE_FILE = "/photos/signature.png";
 
 // Testo di Elisa (brief v3)
 const TEXT = [

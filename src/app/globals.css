@@ -32,7 +32,7 @@
   --page-width: 66rem;
 
   /* Lo spazio scritto a mano ("selected work") è un'immagine in
-     public/assets/REPLACE-ME/; se manca, il testo usa questo font (per ora
+     public/photos/; se manca, il testo usa questo font (per ora
      Tangerine) */
   --font-handwriting: var(--font-tangerine), cursive;
 

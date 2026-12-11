@@ -1,8 +1,8 @@
 import { publicFileExists } from "@/lib/publicFiles";
 import styles from "./HandTitle.module.css";
 
-// Gli spazi scritti a mano: l'immagine in public/assets/REPLACE-ME/ con il
-// nome dello spazio (REPLACE-ME_hw-<slot>.png/.svg/.webp). Se manca, il
+// Gli spazi scritti a mano: l'immagine in public/photos/ con il
+// nome dello spazio (hw-<slot>.png/.svg/.webp). Se manca, il
 // testo nel font --font-handwriting (per ora Tangerine).
 export type HandSlot = "selected-work";
 
@@ -19,7 +19,7 @@ type Props = {
 
 export default function HandTitle({ slot, lines, as: Tag = "h2", id, className }: Props) {
   const image = EXTENSIONS.map(
-    (ext) => `/assets/REPLACE-ME/REPLACE-ME_hw-${slot}.${ext}`
+    (ext) => `/photos/hw-${slot}.${ext}`
   ).find(publicFileExists);
 
   return (
