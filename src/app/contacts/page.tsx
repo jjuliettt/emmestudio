@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/ogImage";
 import ClosingLinks from "@/components/ClosingLinks/ClosingLinks";
 import ContactForm from "@/components/Contact/ContactForm";
 import PageTitle, { PageLead } from "@/components/PageTitle/PageTitle";
@@ -9,6 +10,7 @@ import styles from "./ContactsPage.module.css";
 export const metadata: Metadata = {
   title: "Contacts",
   alternates: { canonical: "/contacts" },
+  openGraph: openGraph("contacts"),
   description:
     "Get in touch with Elisa Massetti, photographer based in Belgium and open to work across Belgium.",
 };

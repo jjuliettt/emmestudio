@@ -431,6 +431,16 @@ Every page starts with a `metadata` block holding `title` (the browser tab;
 Google may show under the link). The default for the whole site is in
 `src/app/layout.tsx`.
 
+**Link previews (added December 2026).** The picture shown when a page is
+shared on WhatsApp, Facebook or LinkedIn is `public/photos/og-<page>.jpg`
+(also `.png` or `.webp`), one per page: `og-home`, `og-portfolio`,
+`og-private`, `og-small-businesses`, `og-events`, `og-prices`,
+`og-contacts`, `og-privacy`. Landscape, 1200 × 630, with the subject in the
+middle, because some apps crop it to a square. A page without its file uses
+the booking photo. Apps remember old previews for a while (WhatsApp up to a
+few days), so a change can take time to show. Claude can prepare the
+picture for you: tell it which page and which photo.
+
 ### 7.12 Add a fourth portfolio category
 
 1. In `src/lib/portfolioCategories.ts`, add a block to

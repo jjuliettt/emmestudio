@@ -7,10 +7,12 @@ import { heroSlides } from "@/lib/heroSlides";
 import { BRAND, EMAIL, SITE_URL } from "@/lib/contacts";
 import { PORTFOLIO_CATEGORIES } from "@/lib/portfolioCategories";
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/ogImage";
 
 // titolo e descrizione: quelli di base in layout.tsx
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  openGraph: openGraph("home"),
 };
 
 // Dati strutturati per Google (schema.org): chi è, dove lavora, cosa fa.
