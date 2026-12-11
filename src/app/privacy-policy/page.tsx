@@ -93,8 +93,8 @@ export default function PrivacyPolicyPage() {
         <Section heading="3. Who receives your data">
           <p className={styles.paragraph}>
             I don&apos;t sell your data. Providers: Vercel Inc. (website
-            hosting, USA); [OPEN: email provider]; [OPEN: contact form tool];
-            Brevo (price guide emails, when live); Billit (invoicing). Transfers
+            hosting, USA); [OPEN: email provider]; Resend Inc. (emails from the
+            contact form and the price guide, USA); Billit (invoicing). Transfers
             outside the EU rely on the EU-US Data Privacy Framework and/or
             Standard Contractual Clauses.
           </p>
