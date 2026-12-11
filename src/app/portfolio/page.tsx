@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/ogImage";
 import CoverList from "@/components/Portfolio/CoverList";
 import PageTitle, { PageLead } from "@/components/PageTitle/PageTitle";
 import Booking from "@/components/Booking/Booking";
@@ -8,6 +9,7 @@ import styles from "./PortfolioPage.module.css";
 export const metadata: Metadata = {
   title: "Portfolio",
   alternates: { canonical: "/portfolio" },
+  openGraph: openGraph("portfolio"),
   description:
     "Private sessions, events and small businesses: a selection of photographs by Elisa Massetti, photographer in Belgium.",
 };

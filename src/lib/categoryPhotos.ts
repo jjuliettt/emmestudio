@@ -55,7 +55,7 @@ function photoInfo(file: string): PhotoInfo | undefined {
 
 // Larghezza e altezza leggendo l'intestazione del file (JPEG, PNG, WebP):
 // servono perché la griglia non salti mentre le foto si caricano
-function imageSize(file: string) {
+export function imageSize(file: string) {
   const data = fs.readFileSync(file);
 
   // PNG: subito dopo la firma, nel blocco IHDR

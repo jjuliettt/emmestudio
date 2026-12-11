@@ -77,6 +77,27 @@ phone afterwards and asks for changes if needed.
 - Swappable images are in `public/photos/` and are picked up by
   file name; see the README there. Category pages show
   `<category>-NN.(jpg|png|webp)` in number order.
+- Link previews (OG images, December 2026): each page can have its own
+  preview picture, `public/photos/og-<page>.(jpg|png|webp)`, read at build
+  time by `src/lib/ogImage.ts`. Page names: `home`, `portfolio`, `private`,
+  `small-businesses`, `events`, `prices`, `contacts`, `privacy`. A page
+  without its file uses the booking photo. Title and description come from
+  the page's `metadata`. When Elisa says she wants to add or change "the OG
+  images" or "the preview images", guide her step by step in plain words:
+  1. Ask which page(s), and which photo for each. She can point to one already
+     on the site (e.g. `events-12.jpg`) or give a file from her computer;
+     look at it before using it.
+  2. Prepare it yourself, don't ask her to: landscape, cropped to 1200 × 630
+     (1.91:1) keeping the subject in the middle (WhatsApp and some apps cut
+     it to a square in the centre), JPEG, sRGB, under about 300 KB, no
+     location or camera data. On her Mac `sips` can crop and resize; check
+     the result by opening it.
+  3. Save it as `public/photos/og-<page>.jpg`, one file per page, then the
+     usual workflow: branch, `npm run build`, pull request, merge.
+  4. Once live, check the page's `og:image` tag on the real site. Tell her
+     that apps keep the old preview for a while (WhatsApp up to a few days;
+     Facebook's Sharing Debugger and LinkedIn's Post Inspector refresh it at
+     once), so she shouldn't worry if the old one still shows.
 - Texts sit at the top of each component or page, in constants such as
   `TEXT`, `REVIEWS`, `PRIVATE` and `FAQ`.
 - Code comments are in Italian; match the surrounding style.

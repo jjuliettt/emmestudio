@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/ogImage";
 import type { ReactNode } from "react";
 import PageTitle from "@/components/PageTitle/PageTitle";
 import { EMAIL, ENTERPRISE_NO } from "@/lib/contacts";
@@ -7,6 +8,7 @@ import styles from "@/components/Legal/Legal.module.css";
 export const metadata: Metadata = {
   title: "Privacy & Legal",
   alternates: { canonical: "/privacy-policy" },
+  openGraph: openGraph("privacy"),
   description:
     "Privacy policy and legal information of Elisa Massetti Photo: who I am, what data I collect, why, and your rights.",
 };

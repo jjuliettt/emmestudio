@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/ogImage";
 import ClosingLinks from "@/components/ClosingLinks/ClosingLinks";
 import Faq from "@/components/Faq/Faq";
 import PageTitle, { PageLead } from "@/components/PageTitle/PageTitle";
@@ -11,6 +12,7 @@ import styles from "./PricesPage.module.css";
 export const metadata: Metadata = {
   title: "Prices",
   alternates: { canonical: "/prices" },
+  openGraph: openGraph("prices"),
   description:
     "Prices 2026 for private sessions, small businesses, companies and events. Request the full price guide by email.",
 };

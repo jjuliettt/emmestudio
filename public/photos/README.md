@@ -12,6 +12,7 @@ the same name, then push. No code needs to change.
 | `private-01.jpg`, `-02.jpg`, … | Photos of the Private People page, in number order. | /portfolio/private |
 | `events-01.jpg`, `-02.jpg`, … | Photos of the Companies & Events page, in number order. | /portfolio/events |
 | `small-businesses-01.jpg`, `-02.jpg`, … | Photos of the Small Businesses page, in number order. | /portfolio/small-businesses |
+| `og-<page>.jpg` | Link preview: the picture shown when someone shares that page on WhatsApp, Facebook, LinkedIn… One per page: `og-home`, `og-portfolio`, `og-private`, `og-small-businesses`, `og-events`, `og-prices`, `og-contacts`, `og-privacy`. 1200 × 630, landscape, subject in the middle. Optional: without it the page uses the booking photo. | that page |
 
 Category photos: add as many as you like (`-06.jpg`, `-07.jpg`, …) or delete
 some; the page shows whatever is here, in number order, in their own
