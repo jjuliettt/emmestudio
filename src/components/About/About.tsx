@@ -41,7 +41,7 @@ export default function About() {
           spazio tra il saluto e la firma è quello del margine della foto */}
       <div className={styles.photo}>
         {signature ? (
-          <img src={signature} alt="" className={styles.signature} />
+          <img src={signature} alt="Elisa Massetti's signature" className={styles.signature} />
         ) : (
           <span className={styles.signatureStandIn} aria-hidden="true">
             Elisa Massetti

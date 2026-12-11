@@ -7,6 +7,7 @@ import styles from "./Booking.module.css";
 
 // La foto di Elisa (orizzontale, 3:2): larga quanto la finestra, più alta
 // di lei, ci scorre dietro. Larghezza e altezza del file per le proporzioni.
+// Se si cambia la foto, cambiare anche il testo alternativo (alt) qui sotto.
 const PHOTO = { src: "/images/booking.jpg", width: 2000, height: 1333 };
 
 type Props = {
@@ -98,7 +99,7 @@ export default function Booking({ after = "cream" }: Props) {
             src={PHOTO.src}
             width={PHOTO.width}
             height={PHOTO.height}
-            alt=""
+            alt="A young woman with glasses working on a tablet at a meeting table, seen over a colleague's shoulder"
             className={styles.photo}
           />
 
