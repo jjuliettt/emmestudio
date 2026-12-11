@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Foto delle pagine delle categorie: i file in public/assets/REPLACE-ME/
-// che si chiamano REPLACE-ME_<categoria>-01.jpg, -02.jpg, ... (anche .png o
+// Foto delle pagine delle categorie: i file in public/photos/
+// che si chiamano <categoria>-01.jpg, -02.jpg, ... (anche .png o
 // .webp), in ordine di numero. Si leggono al momento della build: per
 // aggiungere, togliere o cambiare una foto basta il file.
 //
 // Le informazioni di una foto (il pulsante "info" a schermo intero) stanno in
-// un file di testo con lo stesso nome: REPLACE-ME_events-01.txt. Una riga
+// un file di testo con lo stesso nome: events-01.txt. Una riga
 // "Nome: valore" per ogni dato (Type: …, Setting: …, Date: …); le altre righe
 // sono il testo libero. Senza file, niente pulsante.
-const FOLDER = path.join(process.cwd(), "public", "assets", "REPLACE-ME");
+const FOLDER = path.join(process.cwd(), "public", "photos");
 
 export type PhotoInfo = {
   details: { label: string; value: string }[];
@@ -25,7 +25,7 @@ export type CategoryPhoto = {
 };
 
 export function categoryPhotos(slug: string): CategoryPhoto[] {
-  const pattern = new RegExp(`^REPLACE-ME_${slug}-(\\d+)\\.(jpe?g|png|webp)$`, "i");
+  const pattern = new RegExp(`^${slug}-(\\d+)\\.(jpe?g|png|webp)$`, "i");
   const files = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER) : [];
   return files
     .map((file) => ({ file, match: file.match(pattern) }))
@@ -34,7 +34,7 @@ export function categoryPhotos(slug: string): CategoryPhoto[] {
     .map(({ file }) => {
       const size = imageSize(path.join(FOLDER, file));
       const info = photoInfo(path.join(FOLDER, file.replace(/\.\w+$/, ".txt")));
-      return { src: `/assets/REPLACE-ME/${file}`, ...size, ...(info && { info }) };
+      return { src: `/photos/${file}`, ...size, ...(info && { info }) };
     });
 }
 

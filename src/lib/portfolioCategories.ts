@@ -47,7 +47,7 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   },
   {
     // l'indirizzo resta /portfolio/events: così valgono i nomi delle foto
-    // (REPLACE-ME_events-NN)
+    // (events-NN)
     title: "Companies & Events",
     description:
       "From corporate gatherings to community celebrations, I capture the interactions, expressions and spontaneous moments that bring an event to life.",
