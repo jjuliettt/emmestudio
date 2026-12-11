@@ -1,0 +1,47 @@
+/* ---------------------------------------------
+   Pagina 404 — mobile first
+   Titolo a --space-xl dall'header, frase a --space-m, link a --space-l,
+   poi --space-xl fino al footer. Alta almeno quasi tutto lo schermo,
+   così il footer non sale a metà pagina
+--------------------------------------------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 70svh;
+  padding: var(--space-xl) 1.25rem;
+  text-align: center;
+}
+
+/* uno sotto l'altro, al centro, come i link di chiusura */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-m);
+  margin: var(--space-l) 0 0;
+}
+
+/* il link principale: un po' più grande degli altri */
+.home {
+  font-size: 0.9rem;
+}
+
+.link {
+  font-size: 0.75rem;
+}
+
+/* ---------------------------------------------
+   Portatile: larga quanto le altre pagine
+--------------------------------------------- */
+
+@media (min-width: 1024px) {
+  .page {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding-left: 3rem;
+    padding-right: 3rem;
+    box-sizing: border-box;
+  }
+}
