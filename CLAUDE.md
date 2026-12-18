@@ -68,7 +68,12 @@ phone afterwards and asks for changes if needed.
   blocks at the bottom of each `.module.css`; the tablet range (768 to
   1023 px) is still not refined.
 - Never split words at the end of a line (no hyphenation anywhere; set
-  once on `body` in `globals.css`). Long texts are justified only where
+  once on `body` in `globals.css`), and never leave one word alone on the
+  last line (`text-wrap: pretty` on `body`; short centred texts use
+  `balance`; where neither can help, join the last words with a
+  non-breaking space). The review quotes have hand-picked lines for phone
+  and laptop, shorter and longer alternating (`phone`/`laptop` in
+  `Reviews.tsx`): re-choose them if a quote changes. Long texts are justified only where
   Elisa asked (About, FAQ answers, Privacy & Legal).
 - Keep `alt` text on images and the reduced-motion behaviour.
 

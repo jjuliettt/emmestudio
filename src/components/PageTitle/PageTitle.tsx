@@ -5,7 +5,9 @@ import styles from "./PageTitle.module.css";
 // PRIVACY & LEGAL, categorie): Spectral grassetto maiuscolo, spaziatura
 // larga, stessa posizione
 export default function PageTitle({ children }: { children: string }) {
-  return <h1 className={styles.title}>{children}</h1>;
+  // "&" va a capo con la parola dopo: "COMPANIES / & EVENTS", mai "EVENTS"
+  // da solo sulla seconda riga
+  return <h1 className={styles.title}>{children.replace(/& /g, "&\u00A0")}</h1>;
 }
 
 // La frase sotto il titolo (Portfolio, Prices, Contacts): stesso stile e

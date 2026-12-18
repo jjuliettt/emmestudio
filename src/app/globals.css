@@ -67,6 +67,10 @@ body {
   /* in tutto il sito le parole non si spezzano mai a fine riga */
   -webkit-hyphens: none;
   hyphens: none;
+  /* e mai una parola da sola sull'ultima riga (Elisa, dicembre 2026): il
+     browser sposta giù anche la parola prima. Si eredita ovunque; le frasi
+     brevi e centrate hanno invece "balance" (righe lunghe uguali) */
+  text-wrap: pretty;
 }
 
 /* Il grassetto solo dove è previsto, con una classe o una regola apposta */

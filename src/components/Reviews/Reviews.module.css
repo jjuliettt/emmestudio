@@ -58,6 +58,25 @@
   text-wrap: pretty;
 }
 
+/* Gli a capo scelti a mano (Reviews.tsx): quelli del telefono fino a
+   1023 px, quelli del computer da 1024. Sotto i 360 px la citazione è più
+   stretta di 20rem: lì il browser va a capo da sé */
+.brLaptop {
+  display: none;
+}
+
+@media (max-width: 359px), (min-width: 1024px) {
+  .brPhone {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .brLaptop {
+    display: inline;
+  }
+}
+
 /* Nome in maiuscolo e sotto l'etichetta, Spectral 300 */
 .author {
   display: flex;
