@@ -25,7 +25,8 @@ const SERIF = "Spectral, Georgia, 'Times New Roman', serif";
 const CAPS = "text-transform:uppercase;letter-spacing:0.15em;";
 // una sola larghezza per tutto il contenuto (testo, riquadri, listini,
 // note), Elisa dicembre 2026; sul telefono è lo schermo meno 16 px per lato.
-// Solo la testata con la linea e il fondo espresso sono più larghi (600)
+// Il fondo espresso è largo come il testo; solo la testata con la linea è
+// più larga (600)
 const COLUMN = 400;
 
 // le immagini di ogni email: il nome è anche il cid
@@ -336,14 +337,20 @@ export function clientEmailHtml(props: EmailProps) {
         "48px 0 48px"
       )}
 
-      <!-- fondo espresso, come il footer del sito -->
-      <tr><td align="center" bgcolor="${ESPRESSO}" style="background:${ESPRESSO};padding:18px 24px;font-family:${SERIF};font-size:11px;line-height:1.7;color:${CREAM};">
+      <!-- fondo espresso, come il footer del sito; largo come il testo
+           (COLUMN), non come la testata (Elisa, dicembre 2026) -->
+      <tr><td>
+        <!--[if mso]><table role="presentation" width="${COLUMN}" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:${COLUMN}px;margin:0 auto;"><tr>
+      <td align="center" bgcolor="${ESPRESSO}" style="background:${ESPRESSO};padding:18px 24px;font-family:${SERIF};font-size:11px;line-height:1.7;color:${CREAM};${BALANCE}">
         <!-- il sito è un link crema: scritto come testo, i programmi di posta
              lo trasformavano in un link espresso, invisibile sul fondo. Unito
              a "on", così non resta mai da solo sull'ultima riga -->
         You're receiving this email because you asked for ${escapeHtml(props.reason ?? "my price guide")} on&nbsp;<a href="${SITE_URL}" style="color:${CREAM};text-decoration:underline;">elisamassetti.com</a>.<br>
         <span style="white-space:nowrap;">© ${year} Elisa Massetti &nbsp;·&nbsp; <a href="${SITE_URL}/privacy-policy" style="color:${CREAM};">Privacy &amp; Legal</a></span><br>
         <span style="white-space:nowrap;">Enterprise number ${ENTERPRISE_NO}</span>
+      </td></tr></table>
+        <!--[if mso]></td></tr></table><![endif]-->
       </td></tr>
 
     </table>
