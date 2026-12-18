@@ -179,6 +179,7 @@ export default function ContactForm() {
 
       <Check
         id={IDS.consent}
+        required
         checked={values.consent}
         onChange={(checked) => update("consent", checked)}
         error={errors.consent}
