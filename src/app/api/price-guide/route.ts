@@ -9,7 +9,7 @@ import {
   type GuideCategory,
 } from "@/lib/forms";
 import { emailImageFiles, priceGuideEmail } from "@/lib/priceGuideEmail";
-import { field, resendConfig, sendEmail, type Attachment } from "@/lib/resend";
+import { field, properName, resendConfig, sendEmail, type Attachment } from "@/lib/resend";
 
 // Modulo guida prezzi, con Resend. Due email:
 // 1. a chi la chiede: l'email con i prezzi e la grafica del sito (testi in
@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   }
 
   // stessi controlli del modulo: dal browser si possono aggirare
-  const firstName = field(body.firstName, 200);
+  // sempre con la maiuscola, nell'email e nell'avviso (Elisa, dicembre 2026)
+  const firstName = properName(field(body.firstName, 200));
   const email = field(body.email, 320);
   const category = GUIDE_CATEGORIES.find((c) => c.value === body.category);
   const followUp = body.followUp === true;

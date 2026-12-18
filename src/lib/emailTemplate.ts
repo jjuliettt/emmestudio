@@ -23,6 +23,10 @@ const LINE = "#d5c6b8";
 const SERIF = "Spectral, Georgia, 'Times New Roman', serif";
 // le maiuscole spaziate come nel sito (--tracking-caps)
 const CAPS = "text-transform:uppercase;letter-spacing:0.15em;";
+// una sola larghezza per tutto il contenuto (testo, riquadri, listini,
+// note), Elisa dicembre 2026; sul telefono è lo schermo meno 16 px per lato.
+// Solo la testata con la linea e il fondo espresso sono più larghi (600)
+const COLUMN = 400;
 
 // le immagini di ogni email: il nome è anche il cid
 export type EmailImage =
@@ -92,11 +96,12 @@ export type EmailProps = {
 
 // niente parola da sola sull'ultima riga, in nessun programma di posta: le
 // ultime parole restano unite (finché fanno almeno 14 lettere, al massimo
-// tre), es. "for Full Day." o "quoted separately."
-function tidy(text: string) {
+// tre), es. "for Full Day." o "quoted separately." Nel testo giustificato
+// bastano due ("fits you."): con tre, la riga prima resta con troppo spazio
+function tidy(text: string, most = 3) {
   const words = text.split(" ");
   let tail = 1;
-  while (tail < Math.min(3, words.length - 1) && words.slice(-tail).join(" ").length < 14) tail++;
+  while (tail < Math.min(most, words.length - 1) && words.slice(-tail).join(" ").length < 14) tail++;
   const head = words.slice(0, -tail).join(" ");
   const end = words.slice(-tail).map(escapeHtml).join("&nbsp;");
   return head ? `${escapeHtml(head)} ${end}` : end;
@@ -106,8 +111,22 @@ function tidy(text: string) {
 // browser); negli altri almeno niente parola da sola, con tidy()
 const BALANCE = "text-wrap:balance;";
 
+// il testo principale, allineato sui due lati (mai parole spezzate; sui
+// telefoni sotto i 380 px un punto più piccolo, così gli spazi tra le parole
+// restano stretti, vedi <style>)
 const paragraph = (text: string) =>
-  `<p style="margin:0 0 24px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${ESPRESSO};">${tidy(text)}</p>`;
+  `<p class="main-text" style="margin:0 0 24px;text-align:justify;font-family:${SERIF};font-size:17px;line-height:1.65;color:${ESPRESSO};">${tidy(text, 2)}</p>`;
+
+// la colonna del contenuto, larga COLUMN al centro (in Outlook, che ignora
+// max-width, una tabella larga esattamente COLUMN)
+const column = (content: string, padding: string) =>
+  `<tr><td style="padding:${padding};">
+        <!--[if mso]><table role="presentation" width="${COLUMN}" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+        <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:${COLUMN}px;margin:0 auto;"><tr><td>
+        ${content}
+        </td></tr></table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td></tr>`;
 
 // lo spazio vuoto di una cella (altezza esatta anche in Outlook)
 const spacer = (height: number, style = "", width = "") =>
@@ -128,11 +147,11 @@ function cardContent({ name, price, meta, text, featured }: EmailCard) {
         <p style="margin:8px 0 0;font-family:${SERIF};font-size:13px;line-height:1.5;color:${ink};${BALANCE}">${tidy(text)}</p>`;
 }
 
-// un listino a righe, largo come i riquadri, con una linea sottile tra le
+// un listino a righe, largo come la colonna, con una linea sottile tra le
 // righe; il prezzo non va mai a capo
 function rows(list: EmailRow[]) {
   const cell = `border-bottom:1px solid ${LINE};padding:12px 0;`;
-  return `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;border-top:1px solid ${LINE};">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};">
     ${list
       .map(
         ({ item, detail, price }) => `<tr>
@@ -148,9 +167,13 @@ function rows(list: EmailRow[]) {
   </table>`;
 }
 
-// una frase piccola e centrata, larga come i riquadri (sopra o sotto)
+// una frase piccola e centrata, larga come la colonna (sopra o sotto).
+// "\n" nel testo = a capo lì (es. dopo "The number of photos is a minimum:")
 const small = (text: string, margin: string) =>
-  `<p style="max-width:400px;margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};${BALANCE}">${tidy(text)}</p>`;
+  `<p style="margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};${BALANCE}">${text
+    .split("\n")
+    .map(tidy)
+    .join("<br>")}</p>`;
 
 // una sezione del listino, con 48 px sopra; tra titoletto e contenuto 24,
 // ma 12 se sotto c'è una frase, così la frase resta attaccata al suo titolo
@@ -163,18 +186,16 @@ function section(
     label
       ? `<p style="margin:0 0 ${lead ? 12 : 24}px;text-align:center;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">${escapeHtml(label)}</p>`
       : "",
-    lead ? small(lead, "0 auto 24px") : "",
+    lead ? small(lead, "0 0 24px") : "",
     cards?.length
-      ? `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:360px;margin:0 auto;">
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           ${cards.map((c) => card(c, image)).join(`\n          ${gap}\n          `)}
         </table>`
       : "",
     list?.length ? rows(list) : "",
-    note ? small(note, "24px auto 0") : "",
+    note ? small(note, "24px 0 0") : "",
   ];
-  return `<tr><td style="padding:${gapAbove}px 12px 0;">
-        ${parts.filter(Boolean).join("\n        ")}
-      </td></tr>`;
+  return column(parts.filter(Boolean).join("\n        "), `${gapAbove}px 0 0`);
 }
 
 // un riquadro come nella pagina prezzi: fondo beige, cornice sottile
@@ -236,13 +257,17 @@ export function clientEmailHtml(props: EmailProps) {
   :root { color-scheme: light only; supported-color-schemes: light only; }
   body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; }
   a { color: ${ESPRESSO}; }
+  /* i numeri e gli indirizzi che Apple Mail trasforma da sé in link
+     prendono il colore del testo intorno (crema nel fondo espresso) */
+  @media (max-width: 379px) { .main-text { font-size: 16px !important; } }
+  a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
 </style>
 </head>
 <body style="margin:0;padding:0;background:${CREAM};word-break:normal;-webkit-hyphens:none;hyphens:none;">
 <!-- il testo d'anteprima nella lista delle email, nascosto nell'email -->
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(props.preheader)}${"&nbsp;&zwnj;".repeat(40)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CREAM}" style="background:${CREAM};">
-  <tr><td align="center" style="padding:32px 12px 0;">
+  <tr><td align="center" style="padding:32px 16px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
 
       <!-- testata: il nome al centro, le icone a destra, sopra la linea -->
@@ -260,41 +285,46 @@ export function clientEmailHtml(props: EmailProps) {
 
       <!-- il titolo in corsivo e la riga sotto, come nella pagina prezzi. I
            titoli sono tutti nella stessa cornice (alta 64, linea di base a
-           48), così lo spazio è uguale in ogni categoria -->
-      <tr><td align="center" style="padding:48px 24px 0;">
+           48, le lettere più alte a 6 px dal bordo), così lo spazio è uguale
+           in ogni categoria: dalla linea alle lettere 34 px, quasi come
+           dalla riga sotto al saluto -->
+      <tr><td align="center" style="padding:28px 0 0;">
         <img src="${image("title")}" width="${props.titleWidth}" alt="${escapeHtml(props.titleAlt)}" style="display:block;width:${props.titleWidth}px;max-width:100%;height:auto;border:0;">
       </td></tr>
-      <tr><td align="center" style="padding:6px 24px 0;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">
+      <tr><td align="center" style="padding:6px 0 0;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">
         ${escapeHtml(props.kicker)}
       </td></tr>
 
-      <!-- saluto e testo -->
-      <tr><td style="padding:32px 28px 0;">
-        <p style="margin:0 0 12px;font-family:${SERIF};font-style:italic;font-size:26px;line-height:1.15;color:${ESPRESSO};">Hi ${escapeHtml(props.firstName)},</p>
-        ${props.intro.map(paragraph).join("\n        ")}
-      </td></tr>
+      <!-- saluto e testo, nella stessa colonna del listino -->
+      ${column(
+        `<p style="margin:0 0 12px;font-family:${SERIF};font-style:italic;font-size:26px;line-height:1.15;color:${ESPRESSO};">Hi ${escapeHtml(props.firstName)},</p>
+        ${props.intro.map(paragraph).join("\n        ")}`,
+        "32px 0 0"
+      )}
 
-      <!-- il listino: meno margine ai lati che il testo, così sul telefono
-           le righe dei riquadri non vanno a capo -->
+      <!-- il listino -->
       ${props.sections
         .map((sec, i) => section(i === 0 ? { ...sec, gapAbove: 12 } : sec, image))
         .join("\n      ")}
       ${
         props.pricesNote
-          ? `<tr><td style="padding:48px 12px 0;">${small(props.pricesNote, "0 auto")}</td></tr>`
+          ? column(small(props.pricesNote, "0"), "48px 0 0")
           : ""
       }
 
       <!-- il passo successivo, saluti e firma -->
-      <tr><td style="padding:48px 28px 48px;">
-        ${props.outro.map(paragraph).join("\n        ")}
+      ${column(
+        `${props.outro.map(paragraph).join("\n        ")}
         <p style="margin:0 0 8px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${ESPRESSO};">${escapeHtml(props.closing)}</p>
-        <img src="${image("signature")}" width="172" alt="Elisa Massetti" style="display:block;width:172px;max-width:100%;height:auto;border:0;">
-      </td></tr>
+        <img src="${image("signature")}" width="172" alt="Elisa Massetti" style="display:block;width:172px;max-width:100%;height:auto;border:0;">`,
+        "48px 0 48px"
+      )}
 
       <!-- fondo espresso, come il footer del sito -->
       <tr><td align="center" bgcolor="${ESPRESSO}" style="background:${ESPRESSO};padding:18px 24px;font-family:${SERIF};font-size:11px;line-height:1.7;color:${CREAM};">
-        You're receiving this email because you asked for ${escapeHtml(props.reason ?? "my price guide")} on elisamassetti.com.<br>
+        <!-- il sito è un link crema: scritto come testo, i programmi di posta
+             lo trasformavano in un link espresso, invisibile sul fondo -->
+        You're receiving this email because you asked for ${escapeHtml(props.reason ?? "my price guide")} on <a href="${SITE_URL}" style="color:${CREAM};text-decoration:underline;">elisamassetti.com</a>.<br>
         <span style="white-space:nowrap;">© ${year} Elisa Massetti &nbsp;·&nbsp; <a href="${SITE_URL}/privacy-policy" style="color:${CREAM};">Privacy &amp; Legal</a></span><br>
         <span style="white-space:nowrap;">Enterprise number ${ENTERPRISE_NO}</span>
       </td></tr>
