@@ -1,16 +1,24 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { INSTAGRAM } from "@/lib/contacts";
-import { GUIDE_CATEGORIES, isValidEmail, type GuideCategory } from "@/lib/forms";
+import {
+  GUIDE_CATEGORIES,
+  QUOTE_CATEGORY,
+  QUOTE_FIELDS,
+  isValidEmail,
+  type GuideCategory,
+} from "@/lib/forms";
 import { emailImageFiles, priceGuideEmail } from "@/lib/priceGuideEmail";
 import { field, resendConfig, sendEmail, type Attachment } from "@/lib/resend";
 
 // Modulo guida prezzi, con Resend. Due email:
 // 1. a chi la chiede: l'email con i prezzi e la grafica del sito (testi in
 //    lib/priceGuideEmail.ts, grafica in lib/emailTemplate.ts; nessun PDF).
-//    Companies & Events: in sospeso, Elisa cambierà il modulo e risponderà
-//    lei con un preventivo; per ora ricevono un'email breve
 // 2. a Elisa (CONTACT_TO_EMAIL): i dati compilati nel modulo
+// Companies & Events è una richiesta di preventivo: il modulo ha i campi
+// dell'evento, prima partono quelli a Elisa (se falliscono, errore), poi a
+// chi ha scritto un'email di conferma con la stessa grafica; il preventivo
+// lo manda Elisa
 // Variabili: vedi lib/resend.ts
 
 // le immagini della categoria, dentro l'email (cid:title, cid:signature,
@@ -56,6 +64,35 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
 
+  const quote = category.value === QUOTE_CATEGORY;
+  const details = QUOTE_FIELDS.map((f) => ({
+    label: f.label,
+    value: field(body[f.key], f.key === "message" ? 5000 : 300),
+    required: f.required,
+  }));
+  if (quote && details.some((d) => d.required && !d.value)) {
+    return Response.json({ error: "invalid" }, { status: 400 });
+  }
+
+  if (quote) {
+    const toOwner = await sendEmail(config, {
+      to: config.owner,
+      replyTo: email,
+      subject: `EM Photo | Nuova richiesta di preventivo da ${details[0].value}`,
+      text: [
+        "Richiesta di preventivo (Companies & Events)",
+        "",
+        `Nome: ${firstName}`,
+        `Email: ${email}`,
+        ...details.map((d) => `${d.label}: ${d.value || "-"}`),
+        "",
+        `Consenso a ricevere il preventivo: sì`,
+        `Consenso ad altre email: ${followUp ? "sì" : "no"}`,
+      ].join("\n"),
+    });
+    if (!toOwner) return Response.json({ error: "send-failed" }, { status: 502 });
+  }
+
   const message = priceGuideEmail({
     firstName,
     category: category.value,
@@ -70,6 +107,8 @@ export async function POST(request: Request) {
     html: message.html,
     attachments: await imageAttachments(category.value),
   });
+  // per il preventivo la richiesta è già arrivata a Elisa: la conferma non blocca
+  if (quote) return Response.json({ ok: true });
   if (!toRequester) return Response.json({ error: "send-failed" }, { status: 502 });
 
   // l'avviso a Elisa non blocca: chi ha chiesto la guida l'ha già ricevuta

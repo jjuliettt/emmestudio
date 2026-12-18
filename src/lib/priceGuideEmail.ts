@@ -27,6 +27,9 @@ import {
 
 export const SUBJECT = "Your price guide | Elisa Massetti Photo";
 const KICKER = "Your price guide";
+// Companies & Events: conferma della richiesta di preventivo
+const QUOTE_SUBJECT = "Your quote request | Elisa Massetti Photo";
+const QUOTE_KICKER = "Your quote request";
 const CLOSING = "Speak soon,";
 // alla fine del listino, per tutte le categorie con i prezzi
 const PRICES_NOTE =
@@ -122,8 +125,8 @@ const TEXT: Record<GuideCategory, CategoryText> = {
     pricesNote: PRICES_NOTE,
     next: "Take your time to look through it all. If you'd like to start with the free consultation, simply reply to this email with a few dates that suit you.",
   },
-  // in sospeso (dicembre 2026): Elisa cambierà il modulo per le aziende e gli
-  // eventi e risponderà lei con il preventivo, senza email automatica
+  // niente listino: è la conferma della richiesta di preventivo (i dati
+  // dell'evento sono nel modulo), poi il preventivo lo manda Elisa
   "companies-events": {
     titleWidth: 318,
     preheader: "How pricing works for companies and events, and how to get your quote.",
@@ -141,7 +144,7 @@ const TEXT: Record<GuideCategory, CategoryText> = {
         ],
       },
     ],
-    next: "Simply reply to this email and tell me about your event: the date, where it is, how long it lasts, roughly how many people and your budget. I'll come back to you with a quote that fits.",
+    next: "Thank you for telling me about your event. I'll go through your details and come back to you soon with a quote that fits. If there's anything you'd like to add in the meantime, simply reply to this email.",
   },
 };
 
@@ -190,13 +193,16 @@ export function priceGuideEmail({
 }) {
   const label = GUIDE_CATEGORIES.find((c) => c.value === category)?.label ?? "";
   const text = TEXT[category];
+  const quote = category === "companies-events";
+  const kicker = quote ? QUOTE_KICKER : KICKER;
 
   const html = clientEmailHtml({
     firstName,
     preheader: text.preheader,
     titleWidth: text.titleWidth,
     titleAlt: label,
-    kicker: KICKER,
+    kicker,
+    reason: quote ? "a quote" : undefined,
     intro: [text.intro],
     sections: text.sections,
     pricesNote: text.pricesNote,
@@ -212,7 +218,7 @@ export function priceGuideEmail({
     "",
     text.intro,
     "",
-    `${label.toUpperCase()} · ${KICKER.toUpperCase()}`,
+    `${label.toUpperCase()} · ${kicker.toUpperCase()}`,
     "",
     ...text.sections.flatMap(plainSection),
     ...(text.pricesNote ? [text.pricesNote, ""] : []),
@@ -224,5 +230,5 @@ export function priceGuideEmail({
     ...(instagram ? [instagram] : []),
   ].join("\n");
 
-  return { subject: SUBJECT, html, text: plain };
+  return { subject: quote ? QUOTE_SUBJECT : SUBJECT, html, text: plain };
 }

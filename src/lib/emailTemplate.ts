@@ -82,6 +82,8 @@ export type EmailProps = {
   pricesNote?: string;
   outro: string[];
   closing: string;
+  // il motivo nel fondo: "my price guide" se manca (per il preventivo "a quote")
+  reason?: string;
   // null = niente icona di Instagram (finché manca il link)
   instagram: string | null;
   // l'indirizzo di ogni immagine: cid:… nell'email, /images/email/… nell'anteprima
@@ -292,7 +294,7 @@ export function clientEmailHtml(props: EmailProps) {
 
       <!-- fondo espresso, come il footer del sito -->
       <tr><td align="center" bgcolor="${ESPRESSO}" style="background:${ESPRESSO};padding:18px 24px;font-family:${SERIF};font-size:11px;line-height:1.7;color:${CREAM};">
-        You're receiving this email because you asked for my price guide on elisamassetti.com.<br>
+        You're receiving this email because you asked for ${escapeHtml(props.reason ?? "my price guide")} on elisamassetti.com.<br>
         <span style="white-space:nowrap;">© ${year} Elisa Massetti &nbsp;·&nbsp; <a href="${SITE_URL}/privacy-policy" style="color:${CREAM};">Privacy &amp; Legal</a></span><br>
         <span style="white-space:nowrap;">Enterprise number ${ENTERPRISE_NO}</span>
       </td></tr>
