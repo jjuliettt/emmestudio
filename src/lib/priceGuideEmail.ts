@@ -31,9 +31,9 @@ const KICKER = "Your price guide";
 // Companies & Events: conferma della richiesta di preventivo
 const QUOTE_SUBJECT = "Your quote request | Elisa Massetti Photo";
 const QUOTE_KICKER = "Your quote request";
-const CLOSING = "Speak soon,";
+export const CLOSING = "Speak soon,";
 // alla fine del listino, per tutte le categorie con i prezzi
-const PRICES_NOTE =
+export const PRICES_NOTE =
   "All prices are final. VAT not applicable: special exemption scheme for small enterprises.";
 
 type CategoryText = {
@@ -176,8 +176,8 @@ export function emailImageFiles(category: GuideCategory, withInstagram: boolean)
   return files;
 }
 
-// la versione in testo semplice di una sezione
-function plainSection({ label, lead, cards: list, rows, note }: EmailSection) {
+// la versione in testo semplice di una sezione (anche per il preventivo)
+export function plainSection({ label, lead, cards: list, rows, note }: EmailSection) {
   return [
     ...(label ? [label.toUpperCase()] : []),
     ...(lead ? [lead] : []),
