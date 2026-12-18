@@ -2,12 +2,14 @@ import { EMAIL } from "@/lib/contacts";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { SIGNATURE_CID, clientEmailHtml } from "@/lib/emailTemplate";
-import { GUIDE_CATEGORIES, isValidEmail } from "@/lib/forms";
+import { GUIDE_CATEGORIES, QUOTE_CATEGORY, QUOTE_FIELDS, isValidEmail } from "@/lib/forms";
 import { field, resendConfig, sendEmail } from "@/lib/resend";
 
 // Modulo guida prezzi, con Resend. Due email:
 // 1. a chi la chiede: ringraziamento (per ora senza allegato)
 // 2. a Elisa (CONTACT_TO_EMAIL): i dati compilati nel modulo
+// Con Companies & Events è una richiesta di preventivo: niente guida,
+// prima i dati dell'evento a Elisa, poi una conferma a chi ha scritto.
 // Variabili: vedi lib/resend.ts
 // la firma in crema, dentro l'email (public/images/email-signature.png)
 async function signatureAttachment() {
@@ -46,6 +48,52 @@ export async function POST(request: Request) {
   const followUp = body.followUp === true;
   if (!firstName || !isValidEmail(email) || !category || body.consent !== true) {
     return Response.json({ error: "invalid" }, { status: 400 });
+  }
+
+  if (category.value === QUOTE_CATEGORY) {
+    const details = QUOTE_FIELDS.map((f) => ({
+      label: f.label,
+      value: field(body[f.key], f.key === "message" ? 5000 : 300),
+      required: f.required,
+    }));
+    if (details.some((d) => d.required && !d.value)) {
+      return Response.json({ error: "invalid" }, { status: 400 });
+    }
+    const company = details[0].value;
+
+    // qui l'email importante è quella a Elisa: se non parte, errore
+    const toOwner = await sendEmail(config, {
+      to: config.owner,
+      replyTo: email,
+      subject: `EM Photo | Nuova richiesta di preventivo da ${company}`,
+      text: [
+        "Richiesta di preventivo (Companies & Events)",
+        "",
+        `Nome: ${firstName}`,
+        `Email: ${email}`,
+        ...details.map((d) => `${d.label}: ${d.value || "-"}`),
+        "",
+        `Consenso a ricevere il preventivo: sì`,
+        `Consenso ad altre email: ${followUp ? "sì" : "no"}`,
+      ].join("\n"),
+    });
+    if (!toOwner) return Response.json({ error: "send-failed" }, { status: 502 });
+
+    const quoteParagraphs = [
+      "Thank you for telling me about your event! Every event is different, so I'll go through your details and get back to you soon with a quote made for you.",
+      `If you have any other questions, don't hesitate to write to me at ${EMAIL}.`,
+    ];
+    // la conferma non blocca: la richiesta è già arrivata a Elisa
+    await sendEmail(config, {
+      to: email,
+      replyTo: config.owner,
+      subject: "EM Photo | Your quote request",
+      text: [`Hi ${firstName},`, "", ...quoteParagraphs.flatMap((p) => [p, ""]), "Elisa"].join("\n"),
+      html: clientEmailHtml({ firstName, paragraphs: quoteParagraphs }),
+      attachments: await signatureAttachment(),
+    });
+
+    return Response.json({ ok: true });
   }
 
   // lo stesso testo in HTML (colori del sito, firma, contatti) e in semplice

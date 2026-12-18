@@ -174,6 +174,22 @@
   resize: vertical;
 }
 
+/* ---------- Campi del preventivo (Companies & Events) ---------- */
+
+/* si aprono sotto la categoria, con lo stesso passo del modulo */
+.quoteFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.quoteIntro {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
 /* ---------- Caselle di spunta ---------- */
 
 .check {
@@ -329,6 +345,21 @@
   margin: var(--space-s) 0 0;
   font-size: 0.9rem;
   line-height: 1.45;
+}
+
+/* Dal tablet: i campi del preventivo tre per riga (come i tre campi
+   sopra), l'introduzione e "Anything else" su tutta la larghezza */
+@media (min-width: 768px) {
+  .quoteFields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-l);
+  }
+
+  .quoteIntro,
+  .quoteFields > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Portatile: un po' più largo */

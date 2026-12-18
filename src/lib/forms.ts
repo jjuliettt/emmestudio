@@ -17,6 +17,46 @@ export const GUIDE_CATEGORIES = [
 
 export type GuideCategory = (typeof GUIDE_CATEGORIES)[number]["value"];
 
+// Companies & Events non ha un listino: invece della guida il modulo apre
+// i campi dell'evento ed Elisa manda un preventivo su misura
+export const QUOTE_CATEGORY: GuideCategory = "companies-events";
+
+// I campi in più per il preventivo: chiave, etichetta, obbligatorio e
+// segnaposto. Stesso ordine nel modulo e nell'email a Elisa.
+export const QUOTE_FIELDS = [
+  { key: "company", label: "Company name", required: true, placeholder: "" },
+  {
+    key: "eventType",
+    label: "Type of event",
+    required: true,
+    placeholder: "e.g. conference, team day",
+  },
+  {
+    key: "date",
+    label: "Date",
+    required: true,
+    placeholder: "e.g. 14 May, or spring 2027",
+  },
+  { key: "location", label: "Location", required: true, placeholder: "City or venue" },
+  {
+    key: "duration",
+    label: "How long",
+    required: true,
+    placeholder: "e.g. 3 hours, a full day",
+  },
+  { key: "guests", label: "Number of people", required: false, placeholder: "Roughly" },
+  {
+    key: "needs",
+    label: "What you need",
+    required: false,
+    placeholder: "e.g. speakers, team portraits",
+  },
+  { key: "budget", label: "Budget", required: false, placeholder: "e.g. €800 to €1,200" },
+  { key: "message", label: "Anything else", required: false, placeholder: "" },
+] as const;
+
+export type QuoteKey = (typeof QUOTE_FIELDS)[number]["key"];
+
 export const PRICE_GUIDE_ID = "price-guide";
 
 // I pulsanti "Get the full guide" mandano questo evento al modulo per

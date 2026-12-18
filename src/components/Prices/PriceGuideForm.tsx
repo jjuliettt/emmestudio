@@ -7,8 +7,11 @@ import Select from "@/components/Forms/Select";
 import {
   GUIDE_CATEGORIES,
   GUIDE_SELECT_EVENT,
+  QUOTE_CATEGORY,
+  QUOTE_FIELDS,
   isValidEmail,
   type GuideCategory,
+  type QuoteKey,
 } from "@/lib/forms";
 import styles from "@/components/Forms/Form.module.css";
 
@@ -18,7 +21,7 @@ type Values = {
   category: GuideCategory | "";
   consent: boolean;
   followUp: boolean;
-};
+} & Record<QuoteKey, string>;
 
 type Errors = Partial<Record<keyof Values, string>>;
 
@@ -29,6 +32,10 @@ const EMPTY: Values = {
   consent: false,
   // facoltativa: parte sempre non spuntata
   followUp: false,
+  ...(Object.fromEntries(QUOTE_FIELDS.map((f) => [f.key, ""])) as Record<
+    QuoteKey,
+    string
+  >),
 };
 
 // id dei campi, nell'ordine della pagina: il primo errore riceve il fuoco
@@ -36,9 +43,15 @@ const IDS = {
   firstName: "guide-first-name",
   email: "guide-email",
   category: "guide-category",
+  ...(Object.fromEntries(QUOTE_FIELDS.map((f) => [f.key, `quote-${f.key}`])) as Record<
+    QuoteKey,
+    string
+  >),
   consent: "guide-consent",
-} as const;
+};
 const ORDER = Object.keys(IDS) as (keyof typeof IDS)[];
+
+const isQuote = (values: Values) => values.category === QUOTE_CATEGORY;
 
 function validate(values: Values): Errors {
   const errors: Errors = {};
@@ -47,13 +60,22 @@ function validate(values: Values): Errors {
   else if (!isValidEmail(values.email))
     errors.email = "Please check your email address.";
   if (!values.category) errors.category = "Please choose what you're interested in.";
+  if (isQuote(values)) {
+    for (const f of QUOTE_FIELDS) {
+      if (f.required && !values[f.key].trim())
+        errors[f.key] = "Please fill in this field.";
+    }
+  }
   if (!values.consent)
-    errors.consent = "Please tick this box so I can send you the guide.";
+    errors.consent = isQuote(values)
+      ? "Please tick this box so I can send you your quote."
+      : "Please tick this box so I can send you the guide.";
   return errors;
 }
 
 // Modulo per ricevere la guida prezzi: controlla i dati e li manda a
-// /api/price-guide, che invia la guida con Resend.
+// /api/price-guide, che invia la guida con Resend. Con Companies & Events
+// si aprono i campi dell'evento e diventa una richiesta di preventivo.
 export default function PriceGuideForm() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -85,6 +107,8 @@ export default function PriceGuideForm() {
     if (sent) thanksRef.current?.focus();
   }, [sent]);
 
+  const quote = isQuote(values);
+
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (sending) return;
@@ -103,7 +127,18 @@ export default function PriceGuideForm() {
       const response = await fetch("/api/price-guide", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        // i campi dell'evento solo per il preventivo
+        body: JSON.stringify(
+          quote
+            ? values
+            : {
+                firstName: values.firstName,
+                email: values.email,
+                category: values.category,
+                consent: values.consent,
+                followUp: values.followUp,
+              }
+        ),
       });
       if (!response.ok) throw new Error(String(response.status));
       setSent(true);
@@ -117,9 +152,15 @@ export default function PriceGuideForm() {
   if (sent) {
     return (
       <div ref={thanksRef} className={styles.thanksBox} tabIndex={-1} role="status">
-        <p className={styles.thanksTitle}>Thank you! Your guide is on its way.</p>
+        <p className={styles.thanksTitle}>
+          {quote
+            ? "Thank you! I'll be in touch soon with your quote."
+            : "Thank you! Your guide is on its way."}
+        </p>
         <p className={styles.thanksNote}>
-          Can&apos;t find it? Have a quick look in your spam folder.
+          {quote
+            ? "You'll get a confirmation email in a moment. Can't find it? Have a quick look in your spam folder."
+            : "Can't find it? Have a quick look in your spam folder."}
         </p>
       </div>
     );
@@ -164,13 +205,52 @@ export default function PriceGuideForm() {
         />
       </Field>
 
+      {quote && (
+        <div className={styles.quoteFields}>
+          <p className={styles.quoteIntro}>
+            A few details about your event, so I can prepare your quote.
+          </p>
+          {QUOTE_FIELDS.map((f) => (
+            <Field
+              key={f.key}
+              id={IDS[f.key]}
+              label={f.label}
+              optional={!f.required}
+              error={errors[f.key]}
+            >
+              {f.key === "message" ? (
+                <textarea
+                  {...controlProps(IDS[f.key], errors[f.key])}
+                  className={`${styles.input} ${styles.textarea}`}
+                  rows={4}
+                  value={values[f.key]}
+                  onChange={(e) => update(f.key, e.target.value)}
+                />
+              ) : (
+                <input
+                  type="text"
+                  {...controlProps(IDS[f.key], errors[f.key])}
+                  className={styles.input}
+                  autoComplete={f.key === "company" ? "organization" : "off"}
+                  placeholder={f.placeholder || undefined}
+                  value={values[f.key]}
+                  onChange={(e) => update(f.key, e.target.value)}
+                />
+              )}
+            </Field>
+          ))}
+        </div>
+      )}
+
       <Check
         id={IDS.consent}
         checked={values.consent}
         onChange={(checked) => update("consent", checked)}
         error={errors.consent}
       >
-        I agree to receive the price guide by email.
+        {quote
+          ? "I agree to receive my quote by email."
+          : "I agree to receive the price guide by email."}
       </Check>
 
       <Check
@@ -191,12 +271,14 @@ export default function PriceGuideForm() {
 
       {sendError && (
         <p className={styles.error} role="alert">
-          Sorry, the guide couldn&apos;t be sent. Please try again in a moment.
+          {quote
+            ? "Sorry, your request couldn't be sent. Please try again in a moment."
+            : "Sorry, the guide couldn't be sent. Please try again in a moment."}
         </p>
       )}
 
       <button type="submit" className={styles.submit} disabled={sending}>
-        {sending ? "Sending…" : "Send me the guide"}
+        {sending ? "Sending…" : quote ? "Request a quote" : "Send me the guide"}
       </button>
     </form>
   );
