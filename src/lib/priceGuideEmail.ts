@@ -202,6 +202,7 @@ export function priceGuideEmail({
     titleWidth: text.titleWidth,
     titleAlt: label,
     kicker,
+    reason: quote ? "a quote" : undefined,
     intro: [text.intro],
     sections: text.sections,
     pricesNote: text.pricesNote,
