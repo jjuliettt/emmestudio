@@ -1,17 +1,36 @@
 import { SITE_URL } from "@/lib/contacts";
-import { clientEmailHtml, type EmailCard, type EmailImage } from "@/lib/emailTemplate";
+import {
+  clientEmailHtml,
+  type EmailCard,
+  type EmailImage,
+  type EmailSection,
+} from "@/lib/emailTemplate";
 import { GUIDE_CATEGORIES, type GuideCategory } from "@/lib/forms";
-import { PRIVATE, SMALL_BUSINESSES, type Package } from "@/lib/prices";
+import {
+  PRIVATE,
+  PRIVATE_ADDONS,
+  SEASONAL_FORMULA,
+  SMALL_BUSINESSES,
+  SMALL_BUSINESSES_ADDONS,
+  TEAM_PORTRAITS,
+  TRAVEL,
+  type Package,
+} from "@/lib/prices";
 
-// L'email che riceve chi chiede la guida prezzi: i prezzi sono nell'email
-// stessa (nessun PDF, scelta di Elisa a dicembre 2026). I testi sono qui,
-// la grafica in emailTemplate.ts, i pacchetti e i prezzi in prices.ts, le
-// immagini in public/images/email/. Anteprima in locale:
+// L'email che riceve chi chiede la guida prezzi: il listino è nell'email
+// stessa (nessun PDF, scelta di Elisa a dicembre 2026), con pacchetti,
+// extra e viaggio. "What I need from you" e le condizioni no: arrivano in
+// un'email successiva, quando la prenotazione è confermata.
+// I testi sono qui, i prezzi in prices.ts, la grafica in emailTemplate.ts,
+// le immagini in public/images/email/. Anteprima in locale:
 // http://localhost:3000/api/price-guide/preview?category=private&name=Giulia
 
 export const SUBJECT = "Your price guide | Elisa Massetti Photo";
 const KICKER = "Your price guide";
 const CLOSING = "Speak soon,";
+// alla fine del listino, per tutte le categorie con i prezzi
+const PRICES_NOTE =
+  "All prices are final. VAT not applicable: special exemption scheme for small enterprises.";
 
 type CategoryText = {
   // larghezza del titolo (title-<categoria>.png è al doppio)
@@ -19,10 +38,9 @@ type CategoryText = {
   preheader: string;
   // la frase dopo il saluto
   intro: string;
-  cardsLabel: string;
-  cards: EmailCard[];
-  cardsNote?: string;
-  // il passo successivo, dopo i riquadri: diverso per ogni categoria
+  sections: EmailSection[];
+  pricesNote?: string;
+  // il passo successivo, dopo il listino: diverso per ogni categoria
   next: string;
 };
 
@@ -39,23 +57,67 @@ const cards = (packages: Package[]): EmailCard[] =>
 const TEXT: Record<GuideCategory, CategoryText> = {
   private: {
     titleWidth: 265,
-    preheader: "My prices for private sessions, with everything each one includes.",
+    preheader: "My prices for private sessions: the three packages, add-ons and travel.",
     intro:
       "Thank you for getting in touch! Here are my prices for private sessions, so you can choose the one that fits you.",
-    cardsLabel: "Sessions and prices",
-    cards: cards(PRIVATE),
-    next: "Take your time to look through them. When you feel ready, simply reply to this email and tell me a little about what you have in mind: the occasion, who will be in the photos and a few dates that suit you.",
+    sections: [
+      {
+        label: "Packages",
+        cards: cards(PRIVATE),
+        note: "The number of photos is a minimum: you often receive a few more.",
+      },
+      { label: "Add-ons", rows: PRIVATE_ADDONS },
+      { label: "Travel", rows: TRAVEL, note: "Distance counted one way." },
+    ],
+    pricesNote: PRICES_NOTE,
+    next: "Take your time to look through it all. When you feel ready, simply reply to this email and tell me a little about what you have in mind: the occasion, who will be in the photos and a few dates that suit you.",
   },
   "small-businesses": {
     titleWidth: 267,
-    preheader: "My packages and prices for small businesses, with everything each one includes.",
+    preheader: "My packages and prices for small businesses, with team portraits, the Seasonal Formula, add-ons and travel.",
     intro:
       "Thank you for getting in touch! Here are my packages and prices for small businesses, so you can choose the one that fits you.",
-    cardsLabel: "Packages and prices",
-    cards: cards(SMALL_BUSINESSES),
-    cardsNote:
-      "Team portraits are available too, and the Seasonal Formula gives you four sessions a year, one every season. Ask me for details.",
-    next: "Take your time to look through them. If you like, we can start with a free 30-minute consultation at your place, with no obligation: simply reply to this email with a few dates that suit you, and you'll get a written shot list and a fixed quote.",
+    sections: [
+      {
+        label: "Free on-site consultation",
+        cards: [
+          {
+            meta: ["30 minutes", "no obligation"],
+            text: "At your business, by appointment, within 30 km of Antwerp. I visit at the time of day we would actually shoot, so I can see how the light falls in your room. Together we agree what needs photographing, when your quietest window is and who from your team will appear in the photos.",
+            extra: ["You receive a written shot list and a fixed quote."],
+          },
+        ],
+      },
+      {
+        label: "Packages",
+        cards: cards(SMALL_BUSINESSES),
+        note: "The number of photos is a minimum. Delivery within 7 working days for Refresh and In Focus, 10 working days for Full Day.",
+      },
+      {
+        label: "Team portraits",
+        lead: "Natural portraits on location, against a spot in your own business. Each person receives two fully retouched portraits, in colour and black & white, cropped for LinkedIn and print.",
+        rows: TEAM_PORTRAITS,
+        note: "Retouching included: temporary blemishes, blotchiness, shine, stray hairs and colour correction. Structural editing (permanent features, teeth, body shape) is quoted separately.",
+      },
+      {
+        label: "Seasonal Formula",
+        cards: [
+          {
+            price: `${SEASONAL_FORMULA.perYear} a year`,
+            meta: ["4 sessions", "1.5 hours each"],
+            text: "Spring, summer, autumn, winter: your images always match the season your guests are standing in.",
+            extra: [
+              `Four Refresh sessions, min. 20 photos each, for ${SEASONAL_FORMULA.perYear} instead of ${SEASONAL_FORMULA.fullPrice}: you save ${SEASONAL_FORMULA.saving}. Payable quarterly at ${SEASONAL_FORMULA.perQuarter}.`,
+              "Dates fixed at the start of the year, with free rescheduling up to 7 days in advance, and priority booking for extra sessions during the year.",
+            ],
+          },
+        ],
+      },
+      { label: "Add-ons", rows: SMALL_BUSINESSES_ADDONS },
+      { label: "Travel", rows: TRAVEL, note: "Distance counted one way." },
+    ],
+    pricesNote: PRICES_NOTE,
+    next: "Take your time to look through it all. If you'd like to start with the free consultation, simply reply to this email with a few dates that suit you.",
   },
   // in sospeso (dicembre 2026): Elisa cambierà il modulo per le aziende e gli
   // eventi e risponderà lei con il preventivo, senza email automatica
@@ -64,12 +126,16 @@ const TEXT: Record<GuideCategory, CategoryText> = {
     preheader: "How pricing works for companies and events, and how to get your quote.",
     intro:
       "Thank you for getting in touch! Every company and event is different, so instead of fixed packages I build a quote around yours.",
-    cardsLabel: "What I photograph",
-    cards: [
+    sections: [
       {
-        name: "Made to measure",
-        meta: ["A quote built for you"],
-        text: "Conferences, team days, product launches, team portraits and LinkedIn photos.",
+        label: "What I photograph",
+        cards: [
+          {
+            name: "Made to measure",
+            meta: ["A quote built for you"],
+            text: "Conferences, team days, product launches, team portraits and LinkedIn photos.",
+          },
+        ],
       },
     ],
     next: "Simply reply to this email and tell me about your event: the date, where it is, how long it lasts, roughly how many people and your budget. I'll come back to you with a quote that fits.",
@@ -85,8 +151,28 @@ export function emailImageFiles(category: GuideCategory, withInstagram: boolean)
     "icon-website": "icon-website.png",
   };
   if (withInstagram) files["icon-instagram"] = "icon-instagram.png";
-  if (TEXT[category].cards.some((c) => c.featured)) files["most-chosen"] = "most-chosen.png";
+  const featured = TEXT[category].sections.some((s) => s.cards?.some((c) => c.featured));
+  if (featured) files["most-chosen"] = "most-chosen.png";
   return files;
+}
+
+// la versione in testo semplice di una sezione
+function plainSection({ label, lead, cards: list, rows, note }: EmailSection) {
+  return [
+    ...(label ? [label.toUpperCase()] : []),
+    ...(lead ? [lead] : []),
+    ...(list ?? []).map(
+      (c) =>
+        `- ${[c.name, c.price].filter(Boolean).join(" ")}${c.featured ? " (most chosen)" : ""}: ${[
+          c.meta.join(", "),
+          c.text,
+          ...(c.extra ?? []),
+        ].join(". ")}`
+    ),
+    ...(rows ?? []).map((r) => `- ${r.item}${r.detail ? ` (${r.detail})` : ""}: ${r.price}`),
+    ...(note ? [note] : []),
+    "",
+  ];
 }
 
 export function priceGuideEmail({
@@ -110,9 +196,8 @@ export function priceGuideEmail({
     titleAlt: label,
     kicker: KICKER,
     intro: [text.intro],
-    cardsLabel: text.cardsLabel,
-    cards: text.cards,
-    cardsNote: text.cardsNote,
+    sections: text.sections,
+    pricesNote: text.pricesNote,
     outro: [text.next],
     closing: CLOSING,
     instagram,
@@ -125,13 +210,10 @@ export function priceGuideEmail({
     "",
     text.intro,
     "",
-    `${text.cardsLabel.toUpperCase()} (${label})`,
-    ...text.cards.map(
-      (c) =>
-        `- ${c.name}${c.price ? ` ${c.price}` : ""}${c.featured ? " (most chosen)" : ""}: ${c.meta.join(", ")}. ${c.text}`
-    ),
-    ...(text.cardsNote ? ["", text.cardsNote] : []),
+    `${label.toUpperCase()} · ${KICKER.toUpperCase()}`,
     "",
+    ...text.sections.flatMap(plainSection),
+    ...(text.pricesNote ? [text.pricesNote, ""] : []),
     text.next,
     "",
     CLOSING,

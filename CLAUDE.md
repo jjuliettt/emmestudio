@@ -142,10 +142,13 @@ Trust the code where the handover differs:
   are real: 400 px squares cropped on the face, the faces about the same
   size in the circle.
 - The price-guide email (December 2026) follows the site and carries the
-  prices itself (no PDF, no big photo, no button, no beige band): texts in
+  price list itself (no PDF, no big photo, no button, no beige band):
+  packages, add-ons and travel for each category (Small Businesses also the
+  consultation, team portraits and the Seasonal Formula), never "What I
+  need from you" or the terms (those go in a later booking email). Texts in
   `src/lib/priceGuideEmail.ts`, layout in `src/lib/emailTemplate.ts`
-  (tables and inline styles only, Georgia as the fallback font), packages
-  and prices shared with the Prices page in `src/lib/prices.ts`, pictures
+  (tables and inline styles only, Georgia as the fallback font), all
+  prices in `src/lib/prices.ts` (packages shared with the Prices page), pictures
   in `public/images/email/` sent inside the email (cid): Instagram and
   website icons top right above the line, script words in Tangerine on a
   solid background (redraw at double size and update the widths if they

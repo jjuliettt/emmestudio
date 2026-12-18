@@ -575,13 +575,20 @@ form's texts are in its `route.ts`.
 The price-guide email (December 2026) has the site's look and carries the
 prices itself (no PDF): the name at the top with small Instagram and
 website icons on the right above the line, the script title of the
-category chosen in the form, the text, the packages with their prices in
-boxes like on the Prices page ("most chosen" on the frame line), the next
-step for that category, the signature and an espresso band like the footer.
+category chosen in the form, the text, then the price list of that
+category from Elisa's 2026 price list: packages in boxes like on the Prices
+page ("most chosen" on the frame line), add-ons and travel as lists with
+thin lines (Small Businesses also the free consultation, team portraits and
+the Seasonal Formula), "All prices are final, VAT not applicable", the
+next step for that category, the signature and an espresso band like the
+footer. "What I need from you" and the terms are not in it: they belong in
+a later email, once the shoot is booked.
 - Texts (subject, sentences per category): `src/lib/priceGuideEmail.ts`.
 - Layout: `src/lib/emailTemplate.ts`.
-- Packages and prices: `src/lib/prices.ts`, shared with the Prices page
-  (the page shows only "Starting at"; the email shows each price).
+- All prices: `src/lib/prices.ts` (packages shared with the Prices page,
+  which shows only "Starting at"; add-ons, travel, team portraits and the
+  Seasonal Formula only in the email). The 2026 list is valid until
+  31 December 2026: update this file for the new prices.
 - Pictures: `public/images/email/` (`title-<category>.png` in Tangerine
   Bold at double size, `most-chosen.png`, `signature.png`, the two icons).
   They travel inside the email, on a solid background so they still read

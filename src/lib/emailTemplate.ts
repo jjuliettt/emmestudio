@@ -3,9 +3,10 @@ import { ENTERPRISE_NO, SITE_URL } from "@/lib/contacts";
 // Email in HTML con lo stile del sito: testata con il nome, le icone di
 // Instagram e del sito a destra e la linea; il titolo in corsivo
 // (un'immagine in Tangerine, perché i programmi di posta non caricano i font
-// del sito), il testo, i pacchetti con i prezzi nei riquadri come nella
-// pagina prezzi ("most chosen" sulla linea della cornice), la firma e il
-// fondo espresso come il footer.
+// del sito), il testo, poi le sezioni del listino (i pacchetti nei riquadri
+// come nella pagina prezzi, con "most chosen" sulla linea della cornice, e
+// i listini a righe per extra, viaggio…), la firma e il fondo espresso come
+// il footer.
 //
 // Le immagini sono in public/images/email/ e partono dentro l'email
 // (cid:…, vedi la route): si vedono anche in Outlook, che spesso blocca le
@@ -17,6 +18,8 @@ import { ENTERPRISE_NO, SITE_URL } from "@/lib/contacts";
 const ESPRESSO = "#3b2a22";
 const CREAM = "#faf4f0";
 const BEIGE = "#f7eee7";
+// la linea sottile tra le righe dei listini
+const LINE = "#d5c6b8";
 const SERIF = "Spectral, Georgia, 'Times New Roman', serif";
 // le maiuscole spaziate come nel sito (--tracking-caps)
 const CAPS = "text-transform:uppercase;letter-spacing:0.15em;";
@@ -38,13 +41,30 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;");
 
 export type EmailCard = {
-  name: string;
+  // il nome del pacchetto (facoltativo: senza, il riquadro inizia dal prezzo)
+  name?: string;
   // il prezzo, grande sotto il nome (facoltativo)
   price?: string;
   // es. ["1 hour", "10 edited photos"]: in maiuscoletto, separati da ·
   meta: string[];
   text: string;
+  // righe in più, piccole, sotto la frase (facoltative)
+  extra?: string[];
   featured?: boolean;
+};
+
+// una riga di listino: la voce a sinistra (con un dettaglio piccolo sotto)
+// e il prezzo a destra
+export type EmailRow = { item: string; detail?: string; price: string };
+
+// una sezione del listino: titoletto in maiuscoletto, una frase, i riquadri
+// e/o le righe, una nota sotto. Tutto facoltativo
+export type EmailSection = {
+  label?: string;
+  lead?: string;
+  cards?: EmailCard[];
+  rows?: EmailRow[];
+  note?: string;
 };
 
 export type EmailProps = {
@@ -57,9 +77,9 @@ export type EmailProps = {
   // la riga in maiuscoletto sotto il titolo
   kicker: string;
   intro: string[];
-  cardsLabel: string;
-  cards: EmailCard[];
-  cardsNote?: string;
+  sections: EmailSection[];
+  // la nota finale del listino (prezzi finali, IVA)
+  pricesNote?: string;
   outro: string[];
   closing: string;
   // null = niente icona di Instagram (finché manca il link)
@@ -76,17 +96,71 @@ const spacer = (height: number, style = "", width = "") =>
   `<td${width ? ` width="${width}"` : ""} height="${height}" style="height:${height}px;font-size:0;line-height:0;${style}">&nbsp;</td>`;
 
 // il contenuto di un riquadro: nome, prezzo, durata e foto, frase
-function cardContent({ name, price, meta, text, featured }: EmailCard) {
+function cardContent({ name, price, meta, text, extra, featured }: EmailCard) {
   const ink = featured ? CREAM : ESPRESSO;
   const priceLine = price
-    ? `<p style="margin:10px 0 0;font-family:${SERIF};font-size:28px;line-height:1.2;color:${ink};">${escapeHtml(price)}</p>`
+    ? `<p style="margin:0;font-family:${SERIF};font-size:28px;line-height:1.2;color:${ink};">${escapeHtml(price)}</p>`
     : "";
-  return `<p style="margin:0;font-family:${SERIF};font-size:18px;line-height:1.3;${CAPS}color:${ink};">${escapeHtml(name)}</p>
+  const nameLine = name
+    ? `<p style="margin:0 0 10px;font-family:${SERIF};font-size:18px;line-height:1.3;${CAPS}color:${ink};">${escapeHtml(name)}</p>`
+    : "";
+  return `${nameLine}
         ${priceLine}
-        <p style="margin:10px 0 0;font-family:${SERIF};font-size:11px;line-height:1.6;${CAPS}color:${ink};">${meta
+        <p style="margin:${name || price ? "10px" : "0"} 0 0;font-family:${SERIF};font-size:11px;line-height:1.6;${CAPS}color:${ink};">${meta
           .map((m) => `<span style="white-space:nowrap;">${escapeHtml(m)}</span>`)
           .join(" &nbsp;·&nbsp; ")}</p>
-        <p style="margin:12px 0 0;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ink};">${escapeHtml(text)}</p>`;
+        <p style="margin:12px 0 0;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ink};">${escapeHtml(text)}</p>
+        ${(extra ?? [])
+          .map(
+            (line) =>
+              `<p style="margin:10px 0 0;font-family:${SERIF};font-size:13px;line-height:1.55;color:${ink};">${escapeHtml(line)}</p>`
+          )
+          .join("\n        ")}`;
+}
+
+// un listino a righe, largo come i riquadri, con una linea sottile tra le
+// righe; il prezzo non va mai a capo
+function rows(list: EmailRow[]) {
+  const cell = `border-bottom:1px solid ${LINE};padding:12px 0;`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;border-top:1px solid ${LINE};">
+    ${list
+      .map(
+        ({ item, detail, price }) => `<tr>
+      <td valign="top" style="${cell}font-family:${SERIF};font-size:15px;line-height:1.45;color:${ESPRESSO};">${escapeHtml(item)}${
+        detail
+          ? `<br><span style="font-size:11px;line-height:1.8;${CAPS}">${escapeHtml(detail)}</span>`
+          : ""
+      }</td>
+      <td valign="top" align="right" style="${cell}padding-left:16px;white-space:nowrap;font-family:${SERIF};font-size:15px;line-height:1.45;color:${ESPRESSO};">${escapeHtml(price)}</td>
+    </tr>`
+      )
+      .join("\n    ")}
+  </table>`;
+}
+
+// una frase piccola e centrata, larga come i riquadri (sopra o sotto)
+const small = (text: string, margin: string) =>
+  `<p style="max-width:400px;margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};">${escapeHtml(text)}</p>`;
+
+// una sezione del listino, con 48 px sopra (24 tra titoletto e contenuto)
+function section({ label, lead, cards, rows: list, note }: EmailSection, image: EmailProps["image"]) {
+  const gap = `<tr><td style="height:24px;line-height:24px;font-size:0;">&nbsp;</td></tr>`;
+  const parts = [
+    label
+      ? `<p style="margin:0 0 24px;text-align:center;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">${escapeHtml(label)}</p>`
+      : "",
+    lead ? small(lead, "0 auto 24px") : "",
+    cards?.length
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;">
+          ${cards.map((c) => card(c, image)).join(`\n          ${gap}\n          `)}
+        </table>`
+      : "",
+    list?.length ? rows(list) : "",
+    note ? small(note, "24px auto 0") : "",
+  ];
+  return `<tr><td style="padding:48px 12px 0;">
+        ${parts.filter(Boolean).join("\n        ")}
+      </td></tr>`;
 }
 
 // un riquadro come nella pagina prezzi: fondo beige, cornice sottile
@@ -135,7 +209,6 @@ export function clientEmailHtml(props: EmailProps) {
   ]
     .filter(Boolean)
     .join(`<td width="10" style="width:10px;font-size:0;">&nbsp;</td>`);
-  const gap = `<tr><td style="height:24px;line-height:24px;font-size:0;">&nbsp;</td></tr>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -185,19 +258,14 @@ export function clientEmailHtml(props: EmailProps) {
         ${props.intro.map(paragraph).join("\n        ")}
       </td></tr>
 
-      <!-- i pacchetti con i prezzi: meno margine ai lati che il testo, così
-           sul telefono le righe dei riquadri non vanno a capo -->
-      <tr><td style="padding:24px 12px 0;">
-        <p style="margin:0 0 24px;text-align:center;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">${escapeHtml(props.cardsLabel)}</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;">
-          ${props.cards.map((c) => card(c, image)).join(`\n          ${gap}\n          `)}
-        </table>
-        ${
-          props.cardsNote
-            ? `<p style="margin:24px 0 0;text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};">${escapeHtml(props.cardsNote)}</p>`
-            : ""
-        }
-      </td></tr>
+      <!-- il listino: meno margine ai lati che il testo, così sul telefono
+           le righe dei riquadri non vanno a capo -->
+      ${props.sections.map((sec) => section(sec, image)).join("\n      ")}
+      ${
+        props.pricesNote
+          ? `<tr><td style="padding:48px 12px 0;">${small(props.pricesNote, "0 auto")}</td></tr>`
+          : ""
+      }
 
       <!-- il passo successivo, saluti e firma -->
       <tr><td style="padding:48px 28px 48px;">
@@ -209,7 +277,8 @@ export function clientEmailHtml(props: EmailProps) {
       <!-- fondo espresso, come il footer del sito -->
       <tr><td align="center" bgcolor="${ESPRESSO}" style="background:${ESPRESSO};padding:18px 24px;font-family:${SERIF};font-size:11px;line-height:1.7;color:${CREAM};">
         You're receiving this email because you asked for my price guide on elisamassetti.com.<br>
-        <span style="white-space:nowrap;">© ${year} Elisa Massetti</span> &nbsp;·&nbsp; <span style="white-space:nowrap;">Enterprise number ${ENTERPRISE_NO}</span> &nbsp;·&nbsp; <a href="${SITE_URL}/privacy-policy" style="color:${CREAM};white-space:nowrap;">Privacy &amp; Legal</a>
+        <span style="white-space:nowrap;">© ${year} Elisa Massetti &nbsp;·&nbsp; <a href="${SITE_URL}/privacy-policy" style="color:${CREAM};">Privacy &amp; Legal</a></span><br>
+        <span style="white-space:nowrap;">Enterprise number ${ENTERPRISE_NO}</span>
       </td></tr>
 
     </table>
