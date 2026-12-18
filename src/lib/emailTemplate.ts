@@ -65,6 +65,8 @@ export type EmailSection = {
   cards?: EmailCard[];
   rows?: EmailRow[];
   note?: string;
+  // lo spazio sopra la sezione (48 se manca)
+  gapAbove?: number;
 };
 
 export type EmailProps = {
@@ -99,21 +101,21 @@ const spacer = (height: number, style = "", width = "") =>
 function cardContent({ name, price, meta, text, extra, featured }: EmailCard) {
   const ink = featured ? CREAM : ESPRESSO;
   const priceLine = price
-    ? `<p style="margin:0;font-family:${SERIF};font-size:28px;line-height:1.2;color:${ink};">${escapeHtml(price)}</p>`
+    ? `<p style="margin:0;font-family:${SERIF};font-size:22px;line-height:1.2;color:${ink};">${escapeHtml(price)}</p>`
     : "";
   const nameLine = name
-    ? `<p style="margin:0 0 10px;font-family:${SERIF};font-size:18px;line-height:1.3;${CAPS}color:${ink};">${escapeHtml(name)}</p>`
+    ? `<p style="margin:0 0 8px;font-family:${SERIF};font-size:15px;line-height:1.3;${CAPS}color:${ink};">${escapeHtml(name)}</p>`
     : "";
   return `${nameLine}
         ${priceLine}
-        <p style="margin:${name || price ? "10px" : "0"} 0 0;font-family:${SERIF};font-size:11px;line-height:1.6;${CAPS}color:${ink};">${meta
+        <p style="margin:${name || price ? "8px" : "0"} 0 0;font-family:${SERIF};font-size:10px;line-height:1.6;${CAPS}color:${ink};">${meta
           .map((m) => `<span style="white-space:nowrap;">${escapeHtml(m)}</span>`)
           .join(" &nbsp;·&nbsp; ")}</p>
-        <p style="margin:12px 0 0;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ink};">${escapeHtml(text)}</p>
+        <p style="margin:10px 0 0;font-family:${SERIF};font-size:13px;line-height:1.5;color:${ink};text-wrap:balance;">${escapeHtml(text)}</p>
         ${(extra ?? [])
           .map(
             (line) =>
-              `<p style="margin:10px 0 0;font-family:${SERIF};font-size:13px;line-height:1.55;color:${ink};">${escapeHtml(line)}</p>`
+              `<p style="margin:8px 0 0;font-family:${SERIF};font-size:12px;line-height:1.5;color:${ink};">${escapeHtml(line)}</p>`
           )
           .join("\n        ")}`;
 }
@@ -122,7 +124,7 @@ function cardContent({ name, price, meta, text, extra, featured }: EmailCard) {
 // righe; il prezzo non va mai a capo
 function rows(list: EmailRow[]) {
   const cell = `border-bottom:1px solid ${LINE};padding:12px 0;`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;border-top:1px solid ${LINE};">
+  return `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;border-top:1px solid ${LINE};">
     ${list
       .map(
         ({ item, detail, price }) => `<tr>
@@ -143,7 +145,10 @@ const small = (text: string, margin: string) =>
   `<p style="max-width:400px;margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};">${escapeHtml(text)}</p>`;
 
 // una sezione del listino, con 48 px sopra (24 tra titoletto e contenuto)
-function section({ label, lead, cards, rows: list, note }: EmailSection, image: EmailProps["image"]) {
+function section(
+  { label, lead, cards, rows: list, note, gapAbove = 48 }: EmailSection,
+  image: EmailProps["image"]
+) {
   const gap = `<tr><td style="height:24px;line-height:24px;font-size:0;">&nbsp;</td></tr>`;
   const parts = [
     label
@@ -151,14 +156,14 @@ function section({ label, lead, cards, rows: list, note }: EmailSection, image: 
       : "",
     lead ? small(lead, "0 auto 24px") : "",
     cards?.length
-      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:400px;margin:0 auto;">
+      ? `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:300px;margin:0 auto;">
           ${cards.map((c) => card(c, image)).join(`\n          ${gap}\n          `)}
         </table>`
       : "",
     list?.length ? rows(list) : "",
     note ? small(note, "24px auto 0") : "",
   ];
-  return `<tr><td style="padding:48px 12px 0;">
+  return `<tr><td style="padding:${gapAbove}px 12px 0;">
         ${parts.filter(Boolean).join("\n        ")}
       </td></tr>`;
 }
@@ -170,7 +175,7 @@ function card(item: EmailCard, image: EmailProps["image"]) {
   if (!item.featured) {
     return `<tr><td bgcolor="${BEIGE}" style="background:${BEIGE};padding:12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${ESPRESSO};">
-      <tr><td align="center" style="padding:20px 16px 22px;">
+      <tr><td align="center" style="padding:16px 14px;">
         ${cardContent(item)}
       </td></tr>
     </table>
@@ -180,15 +185,15 @@ function card(item: EmailCard, image: EmailProps["image"]) {
   return `<tr><td bgcolor="${ESPRESSO}" style="background:${ESPRESSO};padding:0 12px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr>
-        ${spacer(16, "", "50%")}
-        <td rowspan="2" valign="middle" style="padding:0 10px;white-space:nowrap;"><img src="${image("most-chosen")}" width="80" height="32" alt="most chosen" style="display:block;width:80px;height:32px;border:0;"></td>
-        ${spacer(16, "", "50%")}
+        ${spacer(14, "", "50%")}
+        <td rowspan="2" valign="middle" style="padding:0 10px;white-space:nowrap;"><img src="${image("most-chosen")}" width="70" height="28" alt="most chosen" style="display:block;width:70px;height:28px;border:0;"></td>
+        ${spacer(14, "", "50%")}
       </tr>
       <tr>
-        ${spacer(16, `border-top:${line};border-left:${line};`)}
-        ${spacer(16, `border-top:${line};border-right:${line};`)}
+        ${spacer(14, `border-top:${line};border-left:${line};`)}
+        ${spacer(14, `border-top:${line};border-right:${line};`)}
       </tr>
-      <tr><td colspan="3" align="center" style="padding:8px 16px 22px;border-left:${line};border-right:${line};border-bottom:${line};">
+      <tr><td colspan="3" align="center" style="padding:2px 14px 16px;border-left:${line};border-right:${line};border-bottom:${line};">
         ${cardContent(item)}
       </td></tr>
     </table>
@@ -253,14 +258,16 @@ export function clientEmailHtml(props: EmailProps) {
       </td></tr>
 
       <!-- saluto e testo -->
-      <tr><td style="padding:48px 28px 0;">
-        <p style="margin:0 0 24px;font-family:${SERIF};font-style:italic;font-size:32px;line-height:1.15;color:${ESPRESSO};">Hi ${escapeHtml(props.firstName)},</p>
+      <tr><td style="padding:32px 28px 0;">
+        <p style="margin:0 0 12px;font-family:${SERIF};font-style:italic;font-size:26px;line-height:1.15;color:${ESPRESSO};">Hi ${escapeHtml(props.firstName)},</p>
         ${props.intro.map(paragraph).join("\n        ")}
       </td></tr>
 
       <!-- il listino: meno margine ai lati che il testo, così sul telefono
            le righe dei riquadri non vanno a capo -->
-      ${props.sections.map((sec) => section(sec, image)).join("\n      ")}
+      ${props.sections
+        .map((sec, i) => section(i === 0 ? { ...sec, gapAbove: 12 } : sec, image))
+        .join("\n      ")}
       ${
         props.pricesNote
           ? `<tr><td style="padding:48px 12px 0;">${small(props.pricesNote, "0 auto")}</td></tr>`
@@ -271,7 +278,7 @@ export function clientEmailHtml(props: EmailProps) {
       <tr><td style="padding:48px 28px 48px;">
         ${props.outro.map(paragraph).join("\n        ")}
         <p style="margin:0 0 8px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${ESPRESSO};">${escapeHtml(props.closing)}</p>
-        <img src="${image("signature")}" width="150" alt="Elisa Massetti" style="display:block;width:150px;max-width:100%;height:auto;border:0;">
+        <img src="${image("signature")}" width="172" alt="Elisa Massetti" style="display:block;width:172px;max-width:100%;height:auto;border:0;">
       </td></tr>
 
       <!-- fondo espresso, come il footer del sito -->
