@@ -572,18 +572,24 @@ The sending code is in `src/app/api/contact/route.ts`,
 `src/app/api/price-guide/route.ts` and `src/lib/resend.ts`. The contact
 form's texts are in its `route.ts`.
 
-The price-guide email (December 2026) has the site's look: name and line
-at the top, a photo and the script title of the category chosen in the
-form, the text, the packages in boxes like on the Prices page, a "View the
-gallery" button, the signature, a beige band with the contacts and an
-espresso band like the footer.
+The price-guide email (December 2026) has the site's look and carries the
+prices itself (no PDF): the name at the top with small Instagram and
+website icons on the right above the line, the script title of the
+category chosen in the form, the text, the packages with their prices in
+boxes like on the Prices page ("most chosen" on the frame line), the next
+step for that category, the signature and an espresso band like the footer.
 - Texts (subject, sentences per category): `src/lib/priceGuideEmail.ts`.
 - Layout: `src/lib/emailTemplate.ts`.
-- Packages: `src/lib/prices.ts`, shared with the Prices page.
-- Pictures: `public/images/email/` (`photo-<category>.jpg` 1200 × 800,
-  `title-<category>.png` in Tangerine Bold at double size, `signature.png`).
-  They travel inside the email, on a solid cream background so they still
-  read when a mail app darkens the email.
+- Packages and prices: `src/lib/prices.ts`, shared with the Prices page
+  (the page shows only "Starting at"; the email shows each price).
+- Pictures: `public/images/email/` (`title-<category>.png` in Tangerine
+  Bold at double size, `most-chosen.png`, `signature.png`, the two icons).
+  They travel inside the email, on a solid background so they still read
+  when a mail app darkens the email. The Instagram icon appears only once
+  `INSTAGRAM` is set in `src/lib/contacts.ts`.
+- Companies & Events is on hold: Elisa will change the form for them and
+  answer each request herself with a quote. Until then they get a short
+  email asking for the details of the event.
 - Preview on your computer (`npm run dev`):
   `http://localhost:3000/api/price-guide/preview?category=private&name=Giulia`
   (`private`, `small-businesses` or `companies-events`). Online it answers
@@ -694,11 +700,8 @@ On the **Vercel preview**, on your phone, check:
      `contacts/page.tsx` and the footer).
 7. **Set the Resend keys in Vercel** (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`).
    Until then neither form sends anything on the live site.
-8. **The price-guide PDF is not attached yet.** The email tells visitors the
-   price list is attached, but nothing is. This needs a small code change in
-   `src/app/api/price-guide/route.ts` (the sending helper already supports
-   attachments). Keep the PDF **out of `public/`**, or anyone could download
-   it without filling in the form.
+8. **No price-guide PDF** (Elisa's choice, December 2026): the prices are
+   in the email itself (`src/lib/prices.ts`).
 9. **Brevo:** the original plan used Brevo for the price-guide emails, "after
    the domain is bought". Resend now does that job, so decide whether Brevo
    is still needed, for example for a newsletter.

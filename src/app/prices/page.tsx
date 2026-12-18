@@ -226,8 +226,7 @@ export default function PricesPage() {
           Get the full price guide
         </h2>
         <p className={styles.guideLead}>
-          All packages, extras and conditions, sent straight to your inbox as a
-          PDF you can save.
+          All packages, extras and conditions, sent straight to your inbox.
         </p>
         <PriceGuideForm />
       </section>

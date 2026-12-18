@@ -1,3 +1,4 @@
+import { INSTAGRAM } from "@/lib/contacts";
 import { GUIDE_CATEGORIES } from "@/lib/forms";
 import { emailImageFiles, priceGuideEmail } from "@/lib/priceGuideEmail";
 
@@ -12,10 +13,14 @@ export function GET(request: Request) {
   const category =
     GUIDE_CATEGORIES.find((c) => c.value === params.get("category"))?.value ?? "private";
   const firstName = params.get("name")?.slice(0, 200) || "Giulia";
-  const files = emailImageFiles(category);
+  // nell'anteprima l'icona di Instagram c'è sempre, per vedere la testata
+  // completa; nell'email vera solo quando INSTAGRAM ha il link
+  const instagram = INSTAGRAM ?? "https://www.instagram.com/";
+  const files = emailImageFiles(category, true);
   const { html } = priceGuideEmail({
     firstName,
     category,
+    instagram,
     image: (name) => `/images/email/${files[name]}`,
   });
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });

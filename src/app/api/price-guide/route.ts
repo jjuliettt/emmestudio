@@ -1,22 +1,25 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { INSTAGRAM } from "@/lib/contacts";
 import { GUIDE_CATEGORIES, isValidEmail, type GuideCategory } from "@/lib/forms";
 import { emailImageFiles, priceGuideEmail } from "@/lib/priceGuideEmail";
 import { field, resendConfig, sendEmail, type Attachment } from "@/lib/resend";
 
 // Modulo guida prezzi, con Resend. Due email:
-// 1. a chi la chiede: l'email con la grafica del sito (testi in
-//    lib/priceGuideEmail.ts, grafica in lib/emailTemplate.ts; per ora senza
-//    il PDF allegato)
+// 1. a chi la chiede: l'email con i prezzi e la grafica del sito (testi in
+//    lib/priceGuideEmail.ts, grafica in lib/emailTemplate.ts; nessun PDF).
+//    Companies & Events: in sospeso, Elisa cambierà il modulo e risponderà
+//    lei con un preventivo; per ora ricevono un'email breve
 // 2. a Elisa (CONTACT_TO_EMAIL): i dati compilati nel modulo
 // Variabili: vedi lib/resend.ts
 
-// le immagini della categoria, dentro l'email (cid:photo, cid:title,
-// cid:signature). Sono incluse nella funzione online da next.config.mjs
+// le immagini della categoria, dentro l'email (cid:title, cid:signature,
+// le icone…). Sono incluse nella funzione online da next.config.mjs
 async function imageAttachments(category: GuideCategory) {
-  const files = Object.entries(emailImageFiles(category));
+  const files = Object.entries(emailImageFiles(category, Boolean(INSTAGRAM)));
   const attachments: Attachment[] = [];
   for (const [cid, file] of files) {
+    if (!file) continue;
     try {
       const content = await fs.readFile(
         path.join(process.cwd(), "public/images/email", file)
@@ -56,6 +59,7 @@ export async function POST(request: Request) {
   const message = priceGuideEmail({
     firstName,
     category: category.value,
+    instagram: INSTAGRAM,
     image: (name) => `cid:${name}`,
   });
   const toRequester = await sendEmail(config, {

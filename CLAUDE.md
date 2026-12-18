@@ -141,13 +141,16 @@ Trust the code where the handover differs:
   2:3, `photo-3.jpg` from Private People _DSC8910). All four review photos
   are real: 400 px squares cropped on the face, the faces about the same
   size in the circle.
-- The price-guide email (December 2026) follows the site: texts in
+- The price-guide email (December 2026) follows the site and carries the
+  prices itself (no PDF, no big photo, no button, no beige band): texts in
   `src/lib/priceGuideEmail.ts`, layout in `src/lib/emailTemplate.ts`
   (tables and inline styles only, Georgia as the fallback font), packages
-  shared with the Prices page in `src/lib/prices.ts`, pictures in
-  `public/images/email/` sent inside the email (cid). Script words are
-  pictures in Tangerine on solid cream; if a title changes, redraw it at
-  double size and update `titleWidth`. Preview locally at
+  and prices shared with the Prices page in `src/lib/prices.ts`, pictures
+  in `public/images/email/` sent inside the email (cid): Instagram and
+  website icons top right above the line, script words in Tangerine on a
+  solid background (redraw at double size and update the widths if they
+  change). Companies & Events is on hold: Elisa will change its form and
+  answer with her own quote. Preview locally at
   `/api/price-guide/preview?category=…&name=…`.
 - Every page has a back-to-top button. All arrows are the same hand-drawn
   one (`src/components/HandArrow/`).
