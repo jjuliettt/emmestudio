@@ -569,8 +569,25 @@ There are two forms:
 | Price guide | `/prices` | Sends the visitor a "Pricing" email, then sends you an email with their details. |
 
 The sending code is in `src/app/api/contact/route.ts`,
-`src/app/api/price-guide/route.ts` and `src/lib/resend.ts`. The email texts
-(subjects and bodies) are in the two `route.ts` files.
+`src/app/api/price-guide/route.ts` and `src/lib/resend.ts`. The contact
+form's texts are in its `route.ts`.
+
+The price-guide email (December 2026) has the site's look: name and line
+at the top, a photo and the script title of the category chosen in the
+form, the text, the packages in boxes like on the Prices page, a "View the
+gallery" button, the signature, a beige band with the contacts and an
+espresso band like the footer.
+- Texts (subject, sentences per category): `src/lib/priceGuideEmail.ts`.
+- Layout: `src/lib/emailTemplate.ts`.
+- Packages: `src/lib/prices.ts`, shared with the Prices page.
+- Pictures: `public/images/email/` (`photo-<category>.jpg` 1200 × 800,
+  `title-<category>.png` in Tangerine Bold at double size, `signature.png`).
+  They travel inside the email, on a solid cream background so they still
+  read when a mail app darkens the email.
+- Preview on your computer (`npm run dev`):
+  `http://localhost:3000/api/price-guide/preview?category=private&name=Giulia`
+  (`private`, `small-businesses` or `companies-events`). Online it answers
+  404.
 
 ### The keys (never in the code)
 

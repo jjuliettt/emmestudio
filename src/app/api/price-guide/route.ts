@@ -1,28 +1,33 @@
-import { EMAIL } from "@/lib/contacts";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { SIGNATURE_CID, clientEmailHtml } from "@/lib/emailTemplate";
-import { GUIDE_CATEGORIES, isValidEmail } from "@/lib/forms";
-import { field, resendConfig, sendEmail } from "@/lib/resend";
+import { GUIDE_CATEGORIES, isValidEmail, type GuideCategory } from "@/lib/forms";
+import { emailImageFiles, priceGuideEmail } from "@/lib/priceGuideEmail";
+import { field, resendConfig, sendEmail, type Attachment } from "@/lib/resend";
 
 // Modulo guida prezzi, con Resend. Due email:
-// 1. a chi la chiede: ringraziamento (per ora senza allegato)
+// 1. a chi la chiede: l'email con la grafica del sito (testi in
+//    lib/priceGuideEmail.ts, grafica in lib/emailTemplate.ts; per ora senza
+//    il PDF allegato)
 // 2. a Elisa (CONTACT_TO_EMAIL): i dati compilati nel modulo
 // Variabili: vedi lib/resend.ts
-// la firma in crema, dentro l'email (public/images/email-signature.png)
-async function signatureAttachment() {
-  try {
-    const file = path.join(process.cwd(), "public/images/email-signature.png");
-    return [
-      {
-        filename: "signature.png",
-        content: (await fs.readFile(file)).toString("base64"),
-        contentId: SIGNATURE_CID,
-      },
-    ];
-  } catch {
-    return undefined; // senza firma l'email parte lo stesso
+
+// le immagini della categoria, dentro l'email (cid:photo, cid:title,
+// cid:signature). Sono incluse nella funzione online da next.config.mjs
+async function imageAttachments(category: GuideCategory) {
+  const files = Object.entries(emailImageFiles(category));
+  const attachments: Attachment[] = [];
+  for (const [cid, file] of files) {
+    try {
+      const content = await fs.readFile(
+        path.join(process.cwd(), "public/images/email", file)
+      );
+      attachments.push({ filename: file, content: content.toString("base64"), contentId: cid });
+    } catch {
+      // senza un'immagine l'email parte lo stesso (resta il testo alternativo)
+      console.error("Price guide: immagine dell'email mancante", file);
+    }
   }
+  return attachments;
 }
 
 export async function POST(request: Request) {
@@ -48,18 +53,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
 
-  // lo stesso testo in HTML (colori del sito, firma, contatti) e in semplice
-  const paragraphs = [
-    "Thank you for getting in touch! You'll find the price list you requested attached to this email.",
-    `If you have any other questions, don't hesitate to write to me at ${EMAIL}.`,
-  ];
+  const message = priceGuideEmail({
+    firstName,
+    category: category.value,
+    image: (name) => `cid:${name}`,
+  });
   const toRequester = await sendEmail(config, {
     to: email,
     replyTo: config.owner,
-    subject: "EM Photo | Pricing",
-    text: [`Hi ${firstName},`, "", ...paragraphs.flatMap((p) => [p, ""]), "Elisa"].join("\n"),
-    html: clientEmailHtml({ firstName, paragraphs }),
-    attachments: await signatureAttachment(),
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+    attachments: await imageAttachments(category.value),
   });
   if (!toRequester) return Response.json({ error: "send-failed" }, { status: 502 });
 

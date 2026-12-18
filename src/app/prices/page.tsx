@@ -6,6 +6,7 @@ import PageTitle, { PageLead } from "@/components/PageTitle/PageTitle";
 import PriceGuideForm from "@/components/Prices/PriceGuideForm";
 import ScrollLink from "@/components/Prices/ScrollLink";
 import { GUIDE_CATEGORIES, PRICE_GUIDE_ID, type GuideCategory } from "@/lib/forms";
+import { PRIVATE, SMALL_BUSINESSES, STARTING_AT, type Package } from "@/lib/prices";
 import styles from "./PricesPage.module.css";
 
 // Titolo della scheda: "Prices | Elisa Massetti Photo" (modello in layout.tsx)
@@ -16,59 +17,6 @@ export const metadata: Metadata = {
   description:
     "Prices 2026 for private sessions, small businesses, companies and events. Request the full price guide by email.",
 };
-
-type Package = {
-  name: string;
-  duration: string;
-  photos: string;
-  text: string;
-  // la formula più scelta: fondo espresso e la targhetta "most chosen"
-  featured?: boolean;
-};
-
-const PRIVATE: Package[] = [
-  {
-    name: "Basis",
-    duration: "1 hour",
-    photos: "10 edited photos",
-    text: "A short, relaxed session. Perfect for a portrait or a small family moment.",
-  },
-  {
-    name: "Classic",
-    duration: "1.5 hours",
-    photos: "20 edited photos",
-    text: "Time to warm up and try different spots and poses.",
-    featured: true,
-  },
-  {
-    name: "Extended",
-    duration: "2 hours",
-    photos: "25 edited photos",
-    text: "More variety: outfits, locations, the whole family.",
-  },
-];
-
-const SMALL_BUSINESSES: Package[] = [
-  {
-    name: "Refresh",
-    duration: "1.5 hours",
-    photos: "20 photos",
-    text: "Drinks, a few signature dishes and interior details for your menu and socials.",
-  },
-  {
-    name: "In Focus",
-    duration: "3 hours",
-    photos: "40 photos",
-    text: "The complete story: interior, food and drinks, your team at work, exterior and details.",
-    featured: true,
-  },
-  {
-    name: "Full Day",
-    duration: "6 hours",
-    photos: "70 photos",
-    text: "Everything, plus daylight and evening atmosphere, terrace and full menu.",
-  },
-];
 
 const FAQ = [
   {
@@ -183,7 +131,7 @@ export default function PricesPage() {
         <div className={styles.head}>
           <h2 className={styles.title}>Private People</h2>
           <GuideLink category="private" className={styles.from}>
-            Starting at €150
+            {`Starting at ${STARTING_AT.private}`}
           </GuideLink>
         </div>
 
@@ -209,7 +157,7 @@ export default function PricesPage() {
         <div className={styles.head}>
           <h2 className={styles.title}>Small Businesses</h2>
           <GuideLink category="small-businesses" className={styles.from}>
-            Starting at €295
+            {`Starting at ${STARTING_AT["small-businesses"]}`}
           </GuideLink>
         </div>
 
