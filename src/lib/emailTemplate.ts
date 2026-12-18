@@ -134,7 +134,7 @@ function rows(list: EmailRow[]) {
     ${list
       .map(
         ({ item, detail, price }) => `<tr>
-      <td valign="top" style="${cell}font-family:${SERIF};font-size:15px;line-height:1.45;color:${ESPRESSO};">${escapeHtml(item)}${
+      <td valign="top" style="${cell}font-family:${SERIF};font-size:15px;line-height:1.45;color:${ESPRESSO};${BALANCE}">${tidy(item)}${
         detail
           ? `<br><span style="font-size:11px;line-height:1.8;${CAPS}">${escapeHtml(detail)}</span>`
           : ""

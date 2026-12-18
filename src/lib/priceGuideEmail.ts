@@ -83,8 +83,11 @@ const TEXT: Record<GuideCategory, CategoryText> = {
       {
         label: "Free on-site consultation",
         rows: [
-          { item: "A visit to your business", detail: "30 minutes · no obligation", price: "free" },
-          { item: "Written shot list and fixed quote", price: "included" },
+          {
+            item: "A visit to your business, a written shot list and a fixed quote",
+            detail: "30 minutes · no obligation",
+            price: "free",
+          },
         ],
         note: "By appointment, within 30 km of Antwerp, at the time of day we would shoot.",
       },
@@ -111,7 +114,7 @@ const TEXT: Record<GuideCategory, CategoryText> = {
           },
           { item: "Paid each season", price: SEASONAL_FORMULA.perQuarter },
         ],
-        note: `Instead of ${SEASONAL_FORMULA.fullPrice}: you save ${SEASONAL_FORMULA.saving}.`,
+        note: "Less than booking the four sessions one by one.",
       },
       { label: "Add-ons", rows: SMALL_BUSINESSES_ADDONS },
       { label: "Travel", rows: TRAVEL, note: "Distance counted one way.", gapAbove: 32 },
