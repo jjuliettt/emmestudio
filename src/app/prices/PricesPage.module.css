@@ -130,11 +130,18 @@
 }
 
 /* Riquadro con la cornice sottile rientrata delle copertine; il fondo è
-   l'altro dei due chiari, così si vede su entrambe le sezioni */
+   l'altro dei due chiari, così si vede su entrambe le sezioni. Lo stesso
+   spazio sopra e sotto (24px dentro la cornice) in tutti e tre, anche nel
+   più scelto, così la targhetta ci sta e i nomi sono alla stessa altezza;
+   il contenuto sta al centro anche quando il riquadro è più alto (sul
+   computer i tre sono alti uguali) */
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: min(84vw, 22rem);
-  padding: var(--space-m);
+  padding: calc(var(--space-m) + var(--space-s)) var(--space-m);
   color: var(--espresso);
 }
 
@@ -154,10 +161,8 @@
   pointer-events: none;
 }
 
-/* la formula più scelta: fondo espresso, testi e cornice crema; più aria
-   in alto per la targhetta */
+/* la formula più scelta: fondo espresso, testi e cornice crema */
 .category .card[data-featured] {
-  padding-top: var(--space-l);
   background-color: var(--espresso);
   color: var(--cream);
 }
@@ -209,9 +214,11 @@
   line-height: 1.6;
 }
 
+/* righe di lunghezza simile: nessuna parola da sola sull'ultima */
 .cardText {
   max-width: 16.5rem;
   margin: var(--space-s) auto 0;
+  text-wrap: balance;
   font-size: 0.9rem;
   line-height: 1.4;
 }
@@ -312,18 +319,29 @@
   }
 
   /* tutti alti uguale, anche quello con "most chosen" */
+  /* i tre riquadri in fila, alti uguali, con nome, riga delle ore e frase
+     sulle stesse righe in tutti e tre (subgrid); una frase più corta sta
+     al centro della sua riga, così sopra e sotto resta lo stesso spazio */
   .cards {
-    flex-direction: row;
-    justify-content: center;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    column-gap: var(--space-m);
     width: 100%;
     max-width: var(--page-width);
   }
 
   .card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     width: auto;
-    flex: 1 1 0;
     min-width: 0;
+  }
+
+  .cardText {
+    align-self: center;
   }
 
   .lines p {
