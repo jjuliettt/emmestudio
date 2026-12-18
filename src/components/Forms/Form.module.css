@@ -300,6 +300,37 @@
   outline: none;
 }
 
+/* Guida prezzi inviata: riquadro espresso come il pulsante di invio,
+   ma senza maiuscolo; la seconda riga più piccola */
+.thanksBox {
+  margin: 0 auto;
+  max-width: 24rem;
+  padding: var(--space-m);
+  background-color: var(--espresso);
+  color: var(--cream);
+  font-family: var(--font-main);
+  font-weight: 300;
+  text-align: center;
+  /* righe di lunghezza simile: niente parola sola a capo sul telefono */
+  text-wrap: balance;
+}
+
+.thanksBox:focus {
+  outline: none;
+}
+
+.thanksTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.thanksNote {
+  margin: var(--space-s) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 /* Portatile: un po' più largo */
 @media (min-width: 1024px) {
   .form {

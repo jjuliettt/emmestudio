@@ -62,7 +62,7 @@ export default function PriceGuideForm() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(false);
   const [sent, setSent] = useState(false);
-  const thanksRef = useRef<HTMLParagraphElement>(null);
+  const thanksRef = useRef<HTMLDivElement>(null);
 
   const update = <K extends keyof Values>(key: K, value: Values[K]) => {
     const next = { ...values, [key]: value };
@@ -116,9 +116,12 @@ export default function PriceGuideForm() {
 
   if (sent) {
     return (
-      <p ref={thanksRef} className={styles.thanks} tabIndex={-1} role="status">
-        Thank you! Check your inbox (and spam, just in case).
-      </p>
+      <div ref={thanksRef} className={styles.thanksBox} tabIndex={-1} role="status">
+        <p className={styles.thanksTitle}>Thank you! Your guide is on its way.</p>
+        <p className={styles.thanksNote}>
+          Can&apos;t find it? Have a quick look in your spam folder.
+        </p>
+      </div>
     );
   }
 
