@@ -167,6 +167,16 @@ Trust the code where the handover differs:
   word alone on the last line (`tidy()`). Companies & Events is on hold: Elisa will change its form and
   answer with her own quote. Preview locally at
   `/api/price-guide/preview?category=…&name=…`.
+- The quote email (December 2026) for Companies & Events requests: the
+  form sends Elisa the event details and the client a confirmation; then
+  Elisa decides the price and tells Claude, and Claude fills in the fixed
+  template (`src/lib/quoteEmail.ts`, same design as the price guides:
+  "Your quote", an espresso box with the price, "What's included", optional
+  add-ons). One JSON file per client in `quotes/` (git-ignored: names and
+  emails never go on GitHub), with the fields of `Quote`; preview locally at
+  `/api/quote/preview?file=<name>` (no file = the made-up sample) and show
+  Elisa before anything is sent. Sending needs her yes every time, and the
+  Resend key is not on her Mac yet (only on Vercel).
 - Every page has a back-to-top button. All arrows are the same hand-drawn
   one (`src/components/HandArrow/`).
 - "A little about me" was removed from About at Elisa's request; don't add

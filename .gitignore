@@ -10,3 +10,6 @@ next-env.d.ts
 # font in prova, non versionati
 public/fonts/*
 !public/fonts/.gitkeep
+
+# i preventivi dei clienti (nomi, email): mai su GitHub, il repository è pubblico
+/quotes/
