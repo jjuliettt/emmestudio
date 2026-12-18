@@ -128,8 +128,9 @@ export default function PrivacyPolicyPage() {
 
         <Section heading="7. Complaints">
           <p className={styles.paragraph}>
+            {/* l'indirizzo web resta unito alla città: mai da solo sull'ultima riga */}
             Belgian Data Protection Authority (GBA/APD), Rue de la Presse 35,
-            1000 Brussels, www.dataprotectionauthority.be.
+            1000 Brussels,{"\u00A0"}www.dataprotectionauthority.be.
           </p>
         </Section>
 

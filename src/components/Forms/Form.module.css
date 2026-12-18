@@ -337,11 +337,13 @@
 }
 
 /* Guida prezzi inviata: riquadro espresso come il pulsante di invio,
-   ma senza maiuscolo; la seconda riga più piccola */
+   ma senza maiuscolo; la seconda riga più piccola. Il riquadro è largo
+   quanto la frase sotto, che sta sempre su una riga (Elisa, dicembre 2026) */
 .thanksBox {
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
-  max-width: 24rem;
-  padding: var(--space-m);
+  padding: var(--space-m) var(--space-s);
   background-color: var(--espresso);
   color: var(--cream);
   font-family: var(--font-main);
@@ -361,10 +363,20 @@
   line-height: 1.4;
 }
 
+/* su una riga: sui telefoni stretti un filo più piccola, quanto basta
+   (la frase è larga circa 22,6 volte la grandezza del carattere, più 33 px
+   di spaziatura fissa; ai lati 20 + 12 px) */
 .thanksNote {
   margin: var(--space-s) 0 0;
-  font-size: 0.9rem;
+  font-size: min(0.9rem, calc((100vw - 104px) / 22.5));
   line-height: 1.45;
+  white-space: nowrap;
+}
+
+@media (min-width: 480px) {
+  .thanksBox {
+    padding: var(--space-m);
+  }
 }
 
 /* Dal tablet: i campi del preventivo tre per riga (come i tre campi

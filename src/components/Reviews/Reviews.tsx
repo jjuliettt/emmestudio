@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import styles from "./Reviews.module.css";
 
 type Review = {
-  quote: string;
+  // la citazione riga per riga, con gli a capo scelti a mano (Elisa,
+  // dicembre 2026: righe più corte e più lunghe alternate, mai l'ultima
+  // corta da sola): "phone" fino a 1023 px (citazione larga 20rem),
+  // "laptop" da 1024 (36rem). Le parole devono essere le stesse nelle due;
+  // ogni riga sta comoda nella larghezza (telefono: al massimo ~275 px, a 360
+// la citazione ne ha 287), così il browser non va a capo da sé
+  phone: string[];
+  laptop: string[];
   name: string;
   label: string;
   // foto (o logo): segnaposto in public/photos/, da sostituire
@@ -16,34 +23,110 @@ type Review = {
 // Recensioni vere (brief v3)
 const REVIEWS: Review[] = [
   {
-    quote:
-      "I was so nervous at first, but Elisa made me feel comfortable from the beginning. We found poses that felt natural to me, and she always checked that I liked how I looked in the photos. It made such a difference!",
+    phone: [
+      "I was so nervous at first,",
+      "but Elisa made me feel comfortable",
+      "from the beginning.",
+      "We found poses that felt natural to me,",
+      "and she always checked",
+      "that I liked how I looked in the photos.",
+      "It made such a difference!",
+    ],
+    laptop: [
+      "I was so nervous at first, but Elisa made me feel",
+      "comfortable from the beginning. We found poses that felt",
+      "natural to me, and she always checked that I liked",
+      "how I looked in the photos. It made such a difference!",
+    ],
     name: "Hania",
     label: "Private Client, Portrait Photography · Belgium",
     src: "/photos/review-01.jpg",
   },
   {
-    quote:
-      "I loved how Elisa captured all those little moments happening in between the big ones. The photos felt so natural and spontaneous, and we could all just relax and be ourselves.",
+    phone: [
+      "I loved how Elisa captured",
+      "all those little moments happening",
+      "in between the big ones.",
+      "The photos felt so natural and",
+      "spontaneous, and we could",
+      "all just relax and be ourselves.",
+    ],
+    laptop: [
+      "I loved how Elisa captured all those little moments happening",
+      "in between the big ones. The photos felt so natural",
+      "and spontaneous, and we could all just relax and be ourselves.",
+    ],
     name: "Paulina",
     label: "Multicultural Centre of Krakow, Event Photography · Krakow, Poland",
     src: "/photos/review-02.jpg",
   },
   {
-    quote:
-      "I absolutely loved the photos! I felt confident and empowered in them, and the whole experience was genuinely enjoyable. Elisa made it feel easy and natural.",
+    phone: [
+      "I absolutely loved the photos!",
+      "I felt confident and empowered",
+      "in them, and the whole experience",
+      "was genuinely enjoyable.",
+      "Elisa made it feel easy and natural.",
+    ],
+    laptop: [
+      "I absolutely loved the photos! I felt confident",
+      "and empowered in them, and the whole experience was genuinely",
+      "enjoyable. Elisa made it feel easy and natural.",
+    ],
     name: "Tawake",
     label: "AUTO1 Group, Team Portrait Photography · Antwerp, Belgium",
     src: "/photos/review-03.jpg",
   },
   {
-    quote:
-      "I hardly noticed Elisa was there, yet she captured such beautiful, natural moments. The photos really reflect the atmosphere of the conference without ever feeling staged.",
+    phone: [
+      "I hardly noticed Elisa was there,",
+      "yet she captured such beautiful,",
+      "natural moments. The photos really",
+      "reflect the atmosphere of the",
+      "conference without ever feeling staged.",
+    ],
+    laptop: [
+      "I hardly noticed Elisa was there, yet she captured such beautiful,",
+      "natural moments. The photos really reflect",
+      "the atmosphere of the conference without ever feeling staged.",
+    ],
     name: "Prof. Tacik",
     label: "NOMOS Centre, Academic Conference Photography · Krakow, Poland",
     src: "/photos/review-04.jpg",
   },
 ];
+
+// la citazione scritta una volta sola, con gli a capo del telefono e del
+// computer (ognuno nascosto nell'altra larghezza, vedi Reviews.module.css)
+function Quote({ phone, laptop }: Pick<Review, "phone" | "laptop">) {
+  const words = phone.join(" ").split(" ");
+  if (process.env.NODE_ENV !== "production" && laptop.join(" ") !== phone.join(" ")) {
+    console.error("Reviews: le righe phone e laptop non hanno le stesse parole", phone[0]);
+  }
+  // dopo quante parole si va a capo
+  const breaks = (lines: string[]) => {
+    const at = new Set<number>();
+    let count = 0;
+    for (const line of lines.slice(0, -1)) at.add((count += line.split(" ").length));
+    return at;
+  };
+  const onPhone = breaks(phone);
+  const onLaptop = breaks(laptop);
+  return (
+    <p>
+      &ldquo;
+      {words.map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          {onPhone.has(i) && <br className={styles.brPhone} />}
+          {onLaptop.has(i) && <br className={styles.brLaptop} />}
+          {word}
+        </Fragment>
+      ))}
+      &rdquo;
+    </p>
+  );
+}
 
 const AUTOPLAY_INTERVAL = 10000;
 const RESUME_DELAY = 18000;
@@ -147,7 +230,7 @@ export default function Reviews() {
                   carosello): il nome segue sempre la citazione alla stessa
                   distanza e i pallini sotto non si spostano mai */}
               <blockquote className={styles.quote}>
-                <p>&ldquo;{review.quote}&rdquo;</p>
+                <Quote phone={review.phone} laptop={review.laptop} />
               </blockquote>
 
               <figcaption className={styles.author}>
