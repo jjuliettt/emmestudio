@@ -29,13 +29,27 @@ type FieldProps = {
   children: ReactNode;
 };
 
-// Etichetta piccola in maiuscolo, il campo e, sotto, l'eventuale errore
+// l'asterisco dei campi obbligatori: rosso quando il campo ha un errore
+function Required({ error }: { error?: string }) {
+  return (
+    <span className={styles.required} data-error={error ? "true" : undefined} aria-hidden="true">
+      *
+    </span>
+  );
+}
+
+// Etichetta piccola in maiuscolo (con l'asterisco se obbligatorio), il
+// campo e, sotto, l'eventuale errore
 export function Field({ id, label, error, optional, children }: FieldProps) {
   return (
     <div className={styles.field}>
       <label htmlFor={id} id={`${id}-label`} className={styles.label}>
         {label}
-        {optional && <span className={styles.optional}> (optional)</span>}
+        {optional ? (
+          <span className={styles.optional}> (optional)</span>
+        ) : (
+          <Required error={error} />
+        )}
       </label>
       {children}
       <FieldError id={id} error={error} />
@@ -48,11 +62,13 @@ type CheckProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
   error?: string;
+  // obbligatoria: l'asterisco dopo la frase
+  required?: boolean;
   children: ReactNode;
 };
 
 // Casella quadrata con la frase accanto
-export function Check({ id, checked, onChange, error, children }: CheckProps) {
+export function Check({ id, checked, onChange, error, required, children }: CheckProps) {
   return (
     <div>
       <div className={styles.check}>
@@ -65,6 +81,7 @@ export function Check({ id, checked, onChange, error, children }: CheckProps) {
         />
         <label htmlFor={id} className={styles.checkLabel}>
           {children}
+          {required && <Required error={error} />}
         </label>
       </div>
       <FieldError id={id} error={error} />

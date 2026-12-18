@@ -41,7 +41,10 @@ phone afterwards and asks for changes if needed.
 ## Design rules (details in HANDOVER.md, section 9)
 
 - Colours: only `--espresso`, `--cream`, `--beige` and `--dot` from
-  `src/app/globals.css`, always through the variables.
+  `src/app/globals.css`, always through the variables. One exception
+  (December 2026): `--alert` (red), only for form errors, i.e. the asterisk
+  of a required field with an error and the message under it, with the
+  warning triangle in front.
 - Fonts:
   - Spectral (`--font-main`): all text; 200 for large, 300 for small, 700
     only where bold is already used.

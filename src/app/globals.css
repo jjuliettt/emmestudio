@@ -7,6 +7,8 @@
   --cream: #faf4f0;
   --beige: #f7eee7;
   --dot: #d5c6b8;
+  /* solo per gli errori dei moduli (asterisco e messaggio) */
+  --alert: #b3261e;
 
   /* Font 1 (Spectral) per tutto il testo; Font 2 (Tangerine) per le parole
      in corsivo; Font 3 (Quicksand) solo per il menu e le etichette dei

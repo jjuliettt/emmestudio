@@ -244,6 +244,7 @@ export default function PriceGuideForm() {
 
       <Check
         id={IDS.consent}
+        required
         checked={values.consent}
         onChange={(checked) => update("consent", checked)}
         error={errors.consent}
