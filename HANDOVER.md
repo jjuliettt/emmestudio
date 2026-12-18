@@ -593,9 +593,19 @@ a later email, once the shoot is booked.
   Bold at double size, `most-chosen.png`, `signature.png`, the two icons).
   The three titles share one frame (same height, same baseline), so the
   space under the title is the same in every email: redraw them together.
+- One width for everything under the line (`COLUMN`, 400 px; on a phone
+  the screen minus 16 px a side): text, boxes, lists and notes. The main
+  text is justified (16 px instead of 17 on phones under 380 px, so the
+  gaps between words stay small).
+- The first name is always written with a capital letter (`properName()`
+  in `src/lib/resend.ts`), even if it was typed as "elisa" or "ELISA".
+- The website icon is the site's hand-drawn arrow in a thin circle, like
+  the back-to-top button. The site address in the espresso footer is a
+  cream link: as plain text, mail apps turned it into an espresso link,
+  invisible on the band.
 - Centred sentences break into lines of similar length, and the last words
   of every sentence stay together (`tidy()` in the layout), so no word is
-  ever alone on the last line.
+  ever alone on the last line. A `\n` in a note starts a new line there.
   They travel inside the email, on a solid background so they still read
   when a mail app darkens the email. The Instagram icon appears only once
   `INSTAGRAM` is set in `src/lib/contacts.ts`.

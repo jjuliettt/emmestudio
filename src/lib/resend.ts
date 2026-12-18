@@ -61,3 +61,13 @@ export async function sendEmail(
 // i campi arrivano dal browser: solo stringhe, senza spazi ai lati, accorciate
 export const field = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
+
+// il nome come si scrive, anche se nel modulo è tutto minuscolo o tutto
+// maiuscolo: la prima lettera di ogni parte maiuscola ("elisa" → "Elisa",
+// "ELISA" → "Elisa", "anne-marie" → "Anne-Marie", "o'brien" → "O'Brien");
+// le maiuscole già scritte restano ("McKenzie")
+export function properName(value: string) {
+  const name = value.trim().replace(/\s+/g, " ");
+  const base = name === name.toLocaleUpperCase() ? name.toLocaleLowerCase() : name;
+  return base.replace(/(^|[\s'’-])(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toLocaleUpperCase());
+}

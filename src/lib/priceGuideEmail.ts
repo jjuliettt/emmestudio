@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/contacts";
+import { properName } from "@/lib/resend";
 import {
   clientEmailHtml,
   type EmailCard,
@@ -67,7 +68,7 @@ const TEXT: Record<GuideCategory, CategoryText> = {
       {
         label: "Packages",
         cards: cards(PRIVATE),
-        note: "The number of photos is a minimum: you often receive a few more.",
+        note: "The number of photos is a minimum:\nyou often receive a few more.",
       },
       { label: "Add-ons", rows: PRIVATE_ADDONS },
       { label: "Travel", rows: TRAVEL, note: "Distance counted one way.", gapAbove: 32 },
@@ -97,7 +98,7 @@ const TEXT: Record<GuideCategory, CategoryText> = {
       {
         label: "Packages",
         cards: cards(SMALL_BUSINESSES),
-        note: "The number of photos is a minimum. Delivery within 7 working days for Refresh and In Focus, 10 working days for Full Day.",
+        note: "The number of photos is a minimum.\nDelivery within 7 working days for Refresh and In Focus, 10 working days for Full Day.",
       },
       {
         label: "Team portraits",
@@ -191,6 +192,7 @@ export function priceGuideEmail({
   instagram: string | null;
   image: (name: EmailImage) => string;
 }) {
+  firstName = properName(firstName);
   const label = GUIDE_CATEGORIES.find((c) => c.value === category)?.label ?? "";
   const text = TEXT[category];
   const quote = category === "companies-events";
