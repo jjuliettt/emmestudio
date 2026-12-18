@@ -1,30 +1,44 @@
-import { EMAIL } from "@/lib/contacts";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { SIGNATURE_CID, clientEmailHtml } from "@/lib/emailTemplate";
-import { GUIDE_CATEGORIES, QUOTE_CATEGORY, QUOTE_FIELDS, isValidEmail } from "@/lib/forms";
-import { field, resendConfig, sendEmail } from "@/lib/resend";
+import { INSTAGRAM } from "@/lib/contacts";
+import {
+  GUIDE_CATEGORIES,
+  QUOTE_CATEGORY,
+  QUOTE_FIELDS,
+  isValidEmail,
+  type GuideCategory,
+} from "@/lib/forms";
+import { emailImageFiles, priceGuideEmail } from "@/lib/priceGuideEmail";
+import { field, resendConfig, sendEmail, type Attachment } from "@/lib/resend";
 
 // Modulo guida prezzi, con Resend. Due email:
-// 1. a chi la chiede: ringraziamento (per ora senza allegato)
+// 1. a chi la chiede: l'email con i prezzi e la grafica del sito (testi in
+//    lib/priceGuideEmail.ts, grafica in lib/emailTemplate.ts; nessun PDF).
 // 2. a Elisa (CONTACT_TO_EMAIL): i dati compilati nel modulo
-// Con Companies & Events è una richiesta di preventivo: niente guida,
-// prima i dati dell'evento a Elisa, poi una conferma a chi ha scritto.
+// Companies & Events è una richiesta di preventivo: il modulo ha i campi
+// dell'evento, prima partono quelli a Elisa (se falliscono, errore), poi a
+// chi ha scritto un'email di conferma con la stessa grafica; il preventivo
+// lo manda Elisa
 // Variabili: vedi lib/resend.ts
-// la firma in crema, dentro l'email (public/images/email-signature.png)
-async function signatureAttachment() {
-  try {
-    const file = path.join(process.cwd(), "public/images/email-signature.png");
-    return [
-      {
-        filename: "signature.png",
-        content: (await fs.readFile(file)).toString("base64"),
-        contentId: SIGNATURE_CID,
-      },
-    ];
-  } catch {
-    return undefined; // senza firma l'email parte lo stesso
+
+// le immagini della categoria, dentro l'email (cid:title, cid:signature,
+// le icone…). Sono incluse nella funzione online da next.config.mjs
+async function imageAttachments(category: GuideCategory) {
+  const files = Object.entries(emailImageFiles(category, Boolean(INSTAGRAM)));
+  const attachments: Attachment[] = [];
+  for (const [cid, file] of files) {
+    if (!file) continue;
+    try {
+      const content = await fs.readFile(
+        path.join(process.cwd(), "public/images/email", file)
+      );
+      attachments.push({ filename: file, content: content.toString("base64"), contentId: cid });
+    } catch {
+      // senza un'immagine l'email parte lo stesso (resta il testo alternativo)
+      console.error("Price guide: immagine dell'email mancante", file);
+    }
   }
+  return attachments;
 }
 
 export async function POST(request: Request) {
@@ -50,22 +64,21 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
 
-  if (category.value === QUOTE_CATEGORY) {
-    const details = QUOTE_FIELDS.map((f) => ({
-      label: f.label,
-      value: field(body[f.key], f.key === "message" ? 5000 : 300),
-      required: f.required,
-    }));
-    if (details.some((d) => d.required && !d.value)) {
-      return Response.json({ error: "invalid" }, { status: 400 });
-    }
-    const company = details[0].value;
+  const quote = category.value === QUOTE_CATEGORY;
+  const details = QUOTE_FIELDS.map((f) => ({
+    label: f.label,
+    value: field(body[f.key], f.key === "message" ? 5000 : 300),
+    required: f.required,
+  }));
+  if (quote && details.some((d) => d.required && !d.value)) {
+    return Response.json({ error: "invalid" }, { status: 400 });
+  }
 
-    // qui l'email importante è quella a Elisa: se non parte, errore
+  if (quote) {
     const toOwner = await sendEmail(config, {
       to: config.owner,
       replyTo: email,
-      subject: `EM Photo | Nuova richiesta di preventivo da ${company}`,
+      subject: `EM Photo | Nuova richiesta di preventivo da ${details[0].value}`,
       text: [
         "Richiesta di preventivo (Companies & Events)",
         "",
@@ -78,37 +91,24 @@ export async function POST(request: Request) {
       ].join("\n"),
     });
     if (!toOwner) return Response.json({ error: "send-failed" }, { status: 502 });
-
-    const quoteParagraphs = [
-      "Thank you for telling me about your event! Every event is different, so I'll go through your details and get back to you soon with a quote made for you.",
-      `If you have any other questions, don't hesitate to write to me at ${EMAIL}.`,
-    ];
-    // la conferma non blocca: la richiesta è già arrivata a Elisa
-    await sendEmail(config, {
-      to: email,
-      replyTo: config.owner,
-      subject: "EM Photo | Your quote request",
-      text: [`Hi ${firstName},`, "", ...quoteParagraphs.flatMap((p) => [p, ""]), "Elisa"].join("\n"),
-      html: clientEmailHtml({ firstName, paragraphs: quoteParagraphs }),
-      attachments: await signatureAttachment(),
-    });
-
-    return Response.json({ ok: true });
   }
 
-  // lo stesso testo in HTML (colori del sito, firma, contatti) e in semplice
-  const paragraphs = [
-    "Thank you for getting in touch! You'll find the price list you requested attached to this email.",
-    `If you have any other questions, don't hesitate to write to me at ${EMAIL}.`,
-  ];
+  const message = priceGuideEmail({
+    firstName,
+    category: category.value,
+    instagram: INSTAGRAM,
+    image: (name) => `cid:${name}`,
+  });
   const toRequester = await sendEmail(config, {
     to: email,
     replyTo: config.owner,
-    subject: "EM Photo | Pricing",
-    text: [`Hi ${firstName},`, "", ...paragraphs.flatMap((p) => [p, ""]), "Elisa"].join("\n"),
-    html: clientEmailHtml({ firstName, paragraphs }),
-    attachments: await signatureAttachment(),
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+    attachments: await imageAttachments(category.value),
   });
+  // per il preventivo la richiesta è già arrivata a Elisa: la conferma non blocca
+  if (quote) return Response.json({ ok: true });
   if (!toRequester) return Response.json({ error: "send-failed" }, { status: 502 });
 
   // l'avviso a Elisa non blocca: chi ha chiesto la guida l'ha già ricevuta

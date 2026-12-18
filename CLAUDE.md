@@ -141,6 +141,21 @@ Trust the code where the handover differs:
   2:3, `photo-3.jpg` from Private People _DSC8910). All four review photos
   are real: 400 px squares cropped on the face, the faces about the same
   size in the circle.
+- The price-guide email (December 2026) follows the site and carries the
+  price list itself (no PDF, no big photo, no button, no beige band):
+  packages, add-ons and travel for each category (Small Businesses also the
+  consultation, team portraits and the Seasonal Formula), never "What I
+  need from you" or the terms (those go in a later booking email). Texts in
+  `src/lib/priceGuideEmail.ts`, layout in `src/lib/emailTemplate.ts`
+  (tables and inline styles only, Georgia as the fallback font), all
+  prices in `src/lib/prices.ts` (packages shared with the Prices page), pictures
+  in `public/images/email/` sent inside the email (cid): Instagram and
+  website icons top right above the line, script words in Tangerine on a
+  solid background (redraw at double size and update the widths if they
+  change; the three titles share one frame, same height and baseline). No
+  word alone on the last line (`tidy()`). Companies & Events is on hold: Elisa will change its form and
+  answer with her own quote. Preview locally at
+  `/api/price-guide/preview?category=…&name=…`.
 - Every page has a back-to-top button. All arrows are the same hand-drawn
   one (`src/components/HandArrow/`).
 - "A little about me" was removed from About at Elisa's request; don't add
@@ -158,7 +173,7 @@ Trust the code where the handover differs:
   "Photographer based in Belgium" and a "View my portfolio" link (laptop
   only); About with the greeting centred above, the photo left (the
   signature rising beside the greeting) and the text right, centred on the
-  photo while closed and rising to its top edge when opened; covers and price packages three in a row (covers blur lightly and
+  photo while closed and rising to its top edge when opened; covers and price packages three in a row (price boxes: the same space above and below on phone and laptop, names, hours and sentence on the same lines across the row; covers blur lightly and
   show "VIEW" in the middle on hover); the price-guide form's three fields
   in a row, like the Contacts form in two columns; category photos in four staggered
   columns across the page (three when at least half the photos are
