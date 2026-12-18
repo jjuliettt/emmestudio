@@ -76,7 +76,10 @@ phone afterwards and asks for changes if needed.
   `balance`; where neither can help, join the last words with a
   non-breaking space). The review quotes have hand-picked lines for phone
   and laptop, shorter and longer alternating (`phone`/`laptop` in
-  `Reviews.tsx`): re-choose them if a quote changes. Long texts are justified only where
+  `Reviews.tsx`): re-choose them if a quote changes. The quotes use
+  `text-wrap: wrap`, not `pretty`: Safari's `pretty` re-breaks hand-picked
+  lines (it left "that felt" alone, December 2026). Check line breaks in
+  Safari's engine (WebKit) too, not only in Chrome: they can differ. Long texts are justified only where
   Elisa asked (About, FAQ answers, Privacy & Legal).
 - Keep `alt` text on images and the reduced-motion behaviour.
 

@@ -52,7 +52,8 @@ export default function PrivacyPolicyPage() {
             <br />
             Enterprise number: {ENTERPRISE_NO}.
             <br />
-            VAT: exempt, small enterprise scheme (VAT not applicable).
+            {/* la parentesi va a capo tutta insieme, mai "not applicable)." da sola */}
+            VAT: exempt, small enterprise scheme (VAT{"\u00A0"}not{"\u00A0"}applicable).
             <br />
             Email: <a href={`mailto:${EMAIL}`} className={styles.link}>{EMAIL}</a>.
             <br />

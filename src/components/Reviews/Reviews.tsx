@@ -9,8 +9,9 @@ type Review = {
   // dicembre 2026: righe più corte e più lunghe alternate, mai l'ultima
   // corta da sola): "phone" fino a 1023 px (citazione larga 20rem),
   // "laptop" da 1024 (36rem). Le parole devono essere le stesse nelle due;
-  // ogni riga sta comoda nella larghezza (telefono: al massimo ~275 px, a 360
-// la citazione ne ha 287), così il browser non va a capo da sé
+  // ogni riga sta comoda nella larghezza (telefono: al massimo ~288 px, a 360
+// la citazione ne ha 296), così il browser non va a capo da sé. Nessuna
+// riga in mezzo molto più corta delle vicine (Elisa: "that felt" da solo)
   phone: string[];
   laptop: string[];
   name: string;
@@ -26,11 +27,10 @@ const REVIEWS: Review[] = [
     phone: [
       "I was so nervous at first,",
       "but Elisa made me feel comfortable",
-      "from the beginning.",
-      "We found poses that felt natural to me,",
-      "and she always checked",
-      "that I liked how I looked in the photos.",
-      "It made such a difference!",
+      "from the beginning. We found poses",
+      "that felt natural to me, and she always",
+      "checked that I liked how I looked",
+      "in the photos. It made such a difference!",
     ],
     laptop: [
       "I was so nervous at first, but Elisa made me feel",

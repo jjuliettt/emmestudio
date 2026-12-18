@@ -41,11 +41,16 @@
   object-fit: cover;
 }
 
+/* larga quanto la slide (non quanto la riga più lunga), così la citazione
+   ha sempre tutta la sua larghezza e le righe scelte a mano ci stanno */
 .quote {
+  align-self: stretch;
   margin: var(--space-m) 0 0;
 }
 
-/* Spectral corsivo, centrata */
+/* Spectral corsivo, centrata. Le righe sono scelte a mano: qui niente
+   "pretty", che in Safari le ridistribuisce e spezza le più lunghe
+   (es. "that felt" da solo, dicembre 2026) */
 .quote p {
   margin: 0 auto;
   max-width: 20rem;
@@ -55,7 +60,7 @@
   font-size: 1rem;
   line-height: 1.55;
   text-align: center;
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 
 /* Gli a capo scelti a mano (Reviews.tsx): quelli del telefono fino a
@@ -68,6 +73,14 @@
 @media (max-width: 359px), (min-width: 1024px) {
   .brPhone {
     display: none;
+  }
+}
+
+/* sotto i 360 px non ci sono a capo scelti: il browser va a capo da sé,
+   senza parole sole sull'ultima riga */
+@media (max-width: 359px) {
+  .quote p {
+    text-wrap: pretty;
   }
 }
 
