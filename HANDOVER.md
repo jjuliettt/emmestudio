@@ -591,6 +591,11 @@ a later email, once the shoot is booked.
   31 December 2026: update this file for the new prices.
 - Pictures: `public/images/email/` (`title-<category>.png` in Tangerine
   Bold at double size, `most-chosen.png`, `signature.png`, the two icons).
+  The three titles share one frame (same height, same baseline), so the
+  space under the title is the same in every email: redraw them together.
+- Centred sentences break into lines of similar length, and the last words
+  of every sentence stay together (`tidy()` in the layout), so no word is
+  ever alone on the last line.
   They travel inside the email, on a solid background so they still read
   when a mail app darkens the email. The Instagram icon appears only once
   `INSTAGRAM` is set in `src/lib/contacts.ts`.

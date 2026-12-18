@@ -78,15 +78,15 @@ const TEXT: Record<GuideCategory, CategoryText> = {
     intro:
       "Thank you for getting in touch! Here are my packages and prices for small businesses, so you can choose the one that fits you.",
     sections: [
+      // un listino a righe come gli extra, non più un riquadro (dicembre
+      // 2026, Elisa: troppo testo)
       {
         label: "Free on-site consultation",
-        cards: [
-          {
-            meta: ["30 minutes", "no obligation"],
-            text: "At your business, by appointment, within 30 km of Antwerp. I visit at the time of day we would actually shoot, so I can see how the light falls in your room. Together we agree what needs photographing, when your quietest window is and who from your team will appear in the photos.",
-            extra: ["You receive a written shot list and a fixed quote."],
-          },
+        rows: [
+          { item: "A visit to your business", detail: "30 minutes · no obligation", price: "free" },
+          { item: "Written shot list and fixed quote", price: "included" },
         ],
+        note: "By appointment, within 30 km of Antwerp, at the time of day we would shoot.",
       },
       {
         label: "Packages",
@@ -99,19 +99,19 @@ const TEXT: Record<GuideCategory, CategoryText> = {
         rows: TEAM_PORTRAITS,
         note: "Retouching included: temporary blemishes, blotchiness, shine, stray hairs and colour correction. Structural editing (permanent features, teeth, body shape) is quoted separately.",
       },
+      // anche questa a righe, con il minimo di testo (date e spostamenti
+      // vanno con le condizioni, nell'email della prenotazione)
       {
         label: "Seasonal Formula",
-        cards: [
+        rows: [
           {
+            item: "Four Refresh sessions",
+            detail: "one every season",
             price: `${SEASONAL_FORMULA.perYear} a year`,
-            meta: ["4 sessions", "1.5 hours each"],
-            text: "Spring, summer, autumn, winter: your images always match the season your guests are standing in.",
-            extra: [
-              `Four Refresh sessions, min. 20 photos each, for ${SEASONAL_FORMULA.perYear} instead of ${SEASONAL_FORMULA.fullPrice}: you save ${SEASONAL_FORMULA.saving}. Payable quarterly at ${SEASONAL_FORMULA.perQuarter}.`,
-              "Dates fixed at the start of the year, with free rescheduling up to 7 days in advance, and priority booking for extra sessions during the year.",
-            ],
           },
+          { item: "Paid each season", price: SEASONAL_FORMULA.perQuarter },
         ],
+        note: `Instead of ${SEASONAL_FORMULA.fullPrice}: you save ${SEASONAL_FORMULA.saving}.`,
       },
       { label: "Add-ons", rows: SMALL_BUSINESSES_ADDONS },
       { label: "Travel", rows: TRAVEL, note: "Distance counted one way.", gapAbove: 32 },
@@ -166,7 +166,6 @@ function plainSection({ label, lead, cards: list, rows, note }: EmailSection) {
         `- ${[c.name, c.price].filter(Boolean).join(" ")}${c.featured ? " (most chosen)" : ""}: ${[
           c.meta.join(", "),
           c.text,
-          ...(c.extra ?? []),
         ].join(". ")}`
     ),
     ...(rows ?? []).map((r) => `- ${r.item}${r.detail ? ` (${r.detail})` : ""}: ${r.price}`),

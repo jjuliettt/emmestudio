@@ -152,7 +152,8 @@ Trust the code where the handover differs:
   in `public/images/email/` sent inside the email (cid): Instagram and
   website icons top right above the line, script words in Tangerine on a
   solid background (redraw at double size and update the widths if they
-  change). Companies & Events is on hold: Elisa will change its form and
+  change; the three titles share one frame, same height and baseline). No
+  word alone on the last line (`tidy()`). Companies & Events is on hold: Elisa will change its form and
   answer with her own quote. Preview locally at
   `/api/price-guide/preview?category=…&name=…`.
 - Every page has a back-to-top button. All arrows are the same hand-drawn

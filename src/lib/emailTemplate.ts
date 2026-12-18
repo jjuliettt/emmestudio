@@ -41,15 +41,13 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;");
 
 export type EmailCard = {
-  // il nome del pacchetto (facoltativo: senza, il riquadro inizia dal prezzo)
-  name?: string;
+  // il nome del pacchetto
+  name: string;
   // il prezzo, grande sotto il nome (facoltativo)
   price?: string;
   // es. ["1 hour", "10 edited photos"]: in maiuscoletto, separati da ·
   meta: string[];
   text: string;
-  // righe in più, piccole, sotto la frase (facoltative)
-  extra?: string[];
   featured?: boolean;
 };
 
@@ -90,34 +88,42 @@ export type EmailProps = {
   image: (name: EmailImage) => string;
 };
 
+// niente parola da sola sull'ultima riga, in nessun programma di posta: le
+// ultime parole restano unite (finché fanno almeno 14 lettere, al massimo
+// tre), es. "for Full Day." o "quoted separately."
+function tidy(text: string) {
+  const words = text.split(" ");
+  let tail = 1;
+  while (tail < Math.min(3, words.length - 1) && words.slice(-tail).join(" ").length < 14) tail++;
+  const head = words.slice(0, -tail).join(" ");
+  const end = words.slice(-tail).map(escapeHtml).join("&nbsp;");
+  return head ? `${escapeHtml(head)} ${end}` : end;
+}
+
+// righe di lunghezza simile dove il programma lo sa fare (Apple Mail, i
+// browser); negli altri almeno niente parola da sola, con tidy()
+const BALANCE = "text-wrap:balance;";
+
 const paragraph = (text: string) =>
-  `<p style="margin:0 0 24px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${ESPRESSO};">${escapeHtml(text)}</p>`;
+  `<p style="margin:0 0 24px;font-family:${SERIF};font-size:17px;line-height:1.65;color:${ESPRESSO};">${tidy(text)}</p>`;
 
 // lo spazio vuoto di una cella (altezza esatta anche in Outlook)
 const spacer = (height: number, style = "", width = "") =>
   `<td${width ? ` width="${width}"` : ""} height="${height}" style="height:${height}px;font-size:0;line-height:0;${style}">&nbsp;</td>`;
 
-// il contenuto di un riquadro: nome, prezzo, durata e foto, frase
-function cardContent({ name, price, meta, text, extra, featured }: EmailCard) {
+// il contenuto di un riquadro: nome, prezzo, durata e foto, frase. Poca
+// aria tra le righe, così il riquadro resta un rettangolo basso
+function cardContent({ name, price, meta, text, featured }: EmailCard) {
   const ink = featured ? CREAM : ESPRESSO;
   const priceLine = price
-    ? `<p style="margin:0;font-family:${SERIF};font-size:22px;line-height:1.2;color:${ink};">${escapeHtml(price)}</p>`
+    ? `<p style="margin:0;font-family:${SERIF};font-size:21px;line-height:1.2;color:${ink};">${escapeHtml(price)}</p>`
     : "";
-  const nameLine = name
-    ? `<p style="margin:0 0 8px;font-family:${SERIF};font-size:15px;line-height:1.3;${CAPS}color:${ink};">${escapeHtml(name)}</p>`
-    : "";
-  return `${nameLine}
+  return `<p style="margin:0 0 4px;font-family:${SERIF};font-size:15px;line-height:1.3;${CAPS}color:${ink};">${escapeHtml(name)}</p>
         ${priceLine}
-        <p style="margin:${name || price ? "8px" : "0"} 0 0;font-family:${SERIF};font-size:10px;line-height:1.6;${CAPS}color:${ink};">${meta
+        <p style="margin:6px 0 0;font-family:${SERIF};font-size:10px;line-height:1.6;${CAPS}color:${ink};">${meta
           .map((m) => `<span style="white-space:nowrap;">${escapeHtml(m)}</span>`)
           .join(" &nbsp;·&nbsp; ")}</p>
-        <p style="margin:10px 0 0;font-family:${SERIF};font-size:13px;line-height:1.5;color:${ink};text-wrap:balance;">${escapeHtml(text)}</p>
-        ${(extra ?? [])
-          .map(
-            (line) =>
-              `<p style="margin:8px 0 0;font-family:${SERIF};font-size:12px;line-height:1.5;color:${ink};">${escapeHtml(line)}</p>`
-          )
-          .join("\n        ")}`;
+        <p style="margin:8px 0 0;font-family:${SERIF};font-size:13px;line-height:1.5;color:${ink};${BALANCE}">${tidy(text)}</p>`;
 }
 
 // un listino a righe, largo come i riquadri, con una linea sottile tra le
@@ -142,9 +148,10 @@ function rows(list: EmailRow[]) {
 
 // una frase piccola e centrata, larga come i riquadri (sopra o sotto)
 const small = (text: string, margin: string) =>
-  `<p style="max-width:400px;margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};">${escapeHtml(text)}</p>`;
+  `<p style="max-width:400px;margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};${BALANCE}">${tidy(text)}</p>`;
 
-// una sezione del listino, con 48 px sopra (24 tra titoletto e contenuto)
+// una sezione del listino, con 48 px sopra; tra titoletto e contenuto 24,
+// ma 12 se sotto c'è una frase, così la frase resta attaccata al suo titolo
 function section(
   { label, lead, cards, rows: list, note, gapAbove = 48 }: EmailSection,
   image: EmailProps["image"]
@@ -152,11 +159,11 @@ function section(
   const gap = `<tr><td style="height:24px;line-height:24px;font-size:0;">&nbsp;</td></tr>`;
   const parts = [
     label
-      ? `<p style="margin:0 0 24px;text-align:center;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">${escapeHtml(label)}</p>`
+      ? `<p style="margin:0 0 ${lead ? 12 : 24}px;text-align:center;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">${escapeHtml(label)}</p>`
       : "",
     lead ? small(lead, "0 auto 24px") : "",
     cards?.length
-      ? `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:300px;margin:0 auto;">
+      ? `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:360px;margin:0 auto;">
           ${cards.map((c) => card(c, image)).join(`\n          ${gap}\n          `)}
         </table>`
       : "",
@@ -175,7 +182,7 @@ function card(item: EmailCard, image: EmailProps["image"]) {
   if (!item.featured) {
     return `<tr><td bgcolor="${BEIGE}" style="background:${BEIGE};padding:12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${ESPRESSO};">
-      <tr><td align="center" style="padding:16px 14px;">
+      <tr><td align="center" style="padding:12px 16px;">
         ${cardContent(item)}
       </td></tr>
     </table>
@@ -193,7 +200,7 @@ function card(item: EmailCard, image: EmailProps["image"]) {
         ${spacer(14, `border-top:${line};border-left:${line};`)}
         ${spacer(14, `border-top:${line};border-right:${line};`)}
       </tr>
-      <tr><td colspan="3" align="center" style="padding:2px 14px 16px;border-left:${line};border-right:${line};border-bottom:${line};">
+      <tr><td colspan="3" align="center" style="padding:0 16px 12px;border-left:${line};border-right:${line};border-bottom:${line};">
         ${cardContent(item)}
       </td></tr>
     </table>
@@ -249,11 +256,13 @@ export function clientEmailHtml(props: EmailProps) {
         </tr></table>
       </td></tr>
 
-      <!-- il titolo in corsivo e la riga sotto, come nella pagina prezzi -->
+      <!-- il titolo in corsivo e la riga sotto, come nella pagina prezzi. I
+           titoli sono tutti nella stessa cornice (alta 64, linea di base a
+           48), così lo spazio è uguale in ogni categoria -->
       <tr><td align="center" style="padding:48px 24px 0;">
         <img src="${image("title")}" width="${props.titleWidth}" alt="${escapeHtml(props.titleAlt)}" style="display:block;width:${props.titleWidth}px;max-width:100%;height:auto;border:0;">
       </td></tr>
-      <tr><td align="center" style="padding:12px 24px 0;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">
+      <tr><td align="center" style="padding:6px 24px 0;font-family:${SERIF};font-size:12px;line-height:1.5;letter-spacing:0.24em;text-transform:uppercase;color:${ESPRESSO};">
         ${escapeHtml(props.kicker)}
       </td></tr>
 
