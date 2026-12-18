@@ -48,15 +48,28 @@ type CategoryText = {
   next: string;
 };
 
+// dove la frase di un riquadro va a capo nell'email, scelto da Elisa
+// (dicembre 2026; solo nell'email, la pagina prezzi resta com'è). Se la frase
+// in prices.ts cambia, l'a capo non vale più e la frase va a capo da sola
+const CARD_BREAKS: Record<string, string> = {
+  Basis: "A short, relaxed session.\nPerfect for a portrait or a small family moment.",
+  Refresh: "Drinks, a few signature dishes and\ninterior details for your menu and socials.",
+  "In Focus": "The complete story: interior, food and drinks,\nyour team at work, exterior and details.",
+  "Full Day": "Everything, plus daylight and\nevening atmosphere, terrace and full menu.",
+};
+
 // i pacchetti della pagina prezzi, nella forma dei riquadri dell'email
 const cards = (packages: Package[]): EmailCard[] =>
-  packages.map(({ name, price, duration, photos, text, featured }) => ({
-    name,
-    price,
-    meta: [duration, photos],
-    text,
-    featured,
-  }));
+  packages.map(({ name, price, duration, photos, text, featured }) => {
+    const broken = CARD_BREAKS[name];
+    return {
+      name,
+      price,
+      meta: [duration, photos],
+      text: broken?.replace("\n", " ") === text ? broken : text,
+      featured,
+    };
+  });
 
 const TEXT: Record<GuideCategory, CategoryText> = {
   private: {
@@ -172,7 +185,7 @@ function plainSection({ label, lead, cards: list, rows, note }: EmailSection) {
       (c) =>
         `- ${[c.name, c.price].filter(Boolean).join(" ")}${c.featured ? " (most chosen)" : ""}: ${[
           c.meta.join(", "),
-          c.text,
+          c.text.replace(/\n/g, " "),
         ].join(". ")}`
     ),
     ...(rows ?? []).map((r) => `- ${r.item}${r.detail ? ` (${r.detail})` : ""}: ${r.price}`),

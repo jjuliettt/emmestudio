@@ -132,8 +132,9 @@ const column = (content: string, padding: string) =>
 const spacer = (height: number, style = "", width = "") =>
   `<td${width ? ` width="${width}"` : ""} height="${height}" style="height:${height}px;font-size:0;line-height:0;${style}">&nbsp;</td>`;
 
-// il contenuto di un riquadro: nome, prezzo, durata e foto, frase. Poca
-// aria tra le righe, così il riquadro resta un rettangolo basso
+// il contenuto di un riquadro: nome, prezzo, durata e foto, frase ("\n"
+// nella frase = a capo lì). Poca aria tra le righe, così il riquadro resta
+// un rettangolo basso
 function cardContent({ name, price, meta, text, featured }: EmailCard) {
   const ink = featured ? CREAM : ESPRESSO;
   const priceLine = price
@@ -144,7 +145,10 @@ function cardContent({ name, price, meta, text, featured }: EmailCard) {
         <p style="margin:6px 0 0;font-family:${SERIF};font-size:10px;line-height:1.6;${CAPS}color:${ink};">${meta
           .map((m) => `<span style="white-space:nowrap;">${escapeHtml(m)}</span>`)
           .join(" &nbsp;·&nbsp; ")}</p>
-        <p style="margin:8px 0 0;font-family:${SERIF};font-size:13px;line-height:1.5;color:${ink};${BALANCE}">${tidy(text)}</p>`;
+        <p style="margin:8px 0 0;font-family:${SERIF};font-size:13px;line-height:1.5;color:${ink};${BALANCE}">${text
+          .split("\n")
+          .map((line) => tidy(line))
+          .join("<br>")}</p>`;
 }
 
 // un listino a righe, largo come la colonna, con una linea sottile tra le
@@ -172,7 +176,7 @@ function rows(list: EmailRow[]) {
 const small = (text: string, margin: string) =>
   `<p style="margin:${margin};text-align:center;font-family:${SERIF};font-size:15px;line-height:1.55;color:${ESPRESSO};${BALANCE}">${text
     .split("\n")
-    .map(tidy)
+    .map((line) => tidy(line))
     .join("<br>")}</p>`;
 
 // una sezione del listino, con 48 px sopra; tra titoletto e contenuto 24,
