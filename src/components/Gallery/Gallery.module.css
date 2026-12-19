@@ -213,6 +213,7 @@
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.4;
+  text-wrap: balance;
 }
 
 .text {
@@ -220,6 +221,13 @@
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* un pezzo di frase tra due "|" (vedi phrases() in Gallery.tsx): va a capo
+   tutto intero */
+.phrase {
+  display: inline-block;
 }
 
 /* "ⓘ INFO" appena sotto la foto, a sinistra: Spectral maiuscolo spaziato,
