@@ -139,7 +139,8 @@ Trust the code where the handover differs:
   view with an Info button (details from an optional `.txt` file with the
   photo's name; see the README in `public/photos/`; a `Title:` line is
   shown in Tangerine above the details; Private People have Title, Name and
-  Session, Elisa's choice, December 2026), and
+  Session; Small Businesses Title, Client, Place, Focus and, on a few, one
+  short line the photo can't show; Elisa's choice, December 2026), and
   hand-drawn arrows to the previous/next category with "Back to home"
   underneath (`src/components/CategoryNav/`).
 - Real category photos since 27 October 2026 (21 Private People, 9 Small
