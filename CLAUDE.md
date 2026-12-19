@@ -212,8 +212,10 @@ Trust the code where the handover differs:
   show "VIEW" in the middle on hover); the price-guide form's three fields
   in a row, like the Contacts form in two columns; category photos in four staggered
   columns across the page (three when at least half the photos are
-  horizontal, as on Companies & Events, where the vertical photos are
-  narrower than the column, centred, with the same area as a horizontal
-  one: `scaleOf` in `Gallery.tsx`, Elisa, December 2026) (never taller than about 80% of the screen), with
+  horizontal, as on Companies & Events, where two vertical photos in a row
+  sit side by side in one column, as wide together as a horizontal photo,
+  a lone one narrower with the same area, and the three columns start a
+  third of a photo apart so edges never line up: `units`/`scaleOf` in
+  `Gallery.tsx`, Elisa, December 2026; 24 px between photos) (never taller than about 80% of the screen), with
   "Info" to the right of the full-screen photo; the booking photo as wide as
   the page with a horizontal box.

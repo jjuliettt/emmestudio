@@ -348,14 +348,28 @@
     /* 4, o 3 se le foto sono soprattutto orizzontali (Gallery.tsx) */
     grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
     align-items: start;
-    column-gap: var(--space-l);
+    /* poco spazio tra le foto (Elisa, dicembre 2026: prima --space-l) */
+    column-gap: var(--space-m);
   }
 
   .column {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-l);
+    gap: var(--space-m);
+  }
+
+  /* due verticali affiancate (units in Gallery.tsx): la stessa altezza,
+     insieme larghe quanto la colonna, con lo stesso spazio delle altre */
+  .duo {
+    display: flex;
+    gap: var(--space-m);
+    width: 100%;
+  }
+
+  .duo > .thumb {
+    flex: var(--ratio) 1 0;
+    width: auto;
   }
 
   /* le colonne partono ad altezze diverse: seconda la più bassa, poi la
@@ -372,10 +386,23 @@
     margin-top: var(--space-l);
   }
 
+  /* Con tre colonne quasi tutte le foto sono orizzontali, alte uguali: con
+     gli scarti di sopra i bordi si allineerebbero in file. Qui le colonne
+     sono sfalsate di un terzo di foto (in % della larghezza della colonna:
+     un'orizzontale 3:2 è alta il 67%), così i bordi non si allineano mai e
+     resta l'effetto mescolato (Elisa, dicembre 2026) */
+  .columns[data-columns="3"] > .column:nth-child(2) {
+    margin-top: 48%;
+  }
+
+  .columns[data-columns="3"] > .column:nth-child(3) {
+    margin-top: 24%;
+  }
+
   /* nessuna foto più alta di circa quattro quinti dello schermo: si vede
      sempre intera senza scorrere (--ratio = larghezza / altezza, da
-     Gallery.tsx). Le verticali tra tante orizzontali sono più strette della
-     colonna, al centro (--scale, da scaleOf in Gallery.tsx) */
+     Gallery.tsx). Una verticale rimasta sola tra tante orizzontali è più
+     stretta della colonna, al centro (--scale, da scaleOf in Gallery.tsx) */
   .thumb {
     width: calc(100% * var(--scale, 1));
     max-width: calc(78dvh * var(--ratio, 1));
