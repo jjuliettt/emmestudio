@@ -63,12 +63,29 @@ const columnCount = (photos: CategoryPhoto[]) =>
     : 4;
 
 // Portatile, con tre colonne (foto soprattutto orizzontali, come Companies &
-// Events): le orizzontali riempiono la colonna, le verticali no, altrimenti
-// sono più del doppio di un'orizzontale. Ogni verticale è larga quanto basta
-// per occupare la stessa superficie di un'orizzontale tipica (la mediana
-// della pagina): una 2:3 accanto a 3:2 viene larga due terzi della colonna
-// (Elisa, dicembre 2026). Con quattro colonne (soprattutto verticali) tutto
-// resta a tutta colonna
+// Events): una verticale a tutta colonna è più del doppio di un'orizzontale.
+// Due verticali di fila stanno affiancate nella stessa colonna, alla stessa
+// altezza, e insieme la riempiono come un'orizzontale (Elisa, dicembre 2026:
+// una verticale da sola e stretta lasciava troppo vuoto ai lati). Una
+// verticale rimasta sola è larga quanto basta per la superficie di
+// un'orizzontale tipica (la mediana della pagina). Con quattro colonne
+// (soprattutto verticali) ogni foto sta da sola, a tutta colonna
+type Unit = number[];
+
+function units(photos: CategoryPhoto[], count: number): Unit[] {
+  const out: Unit[] = [];
+  for (let i = 0; i < photos.length; i++) {
+    const pair =
+      count === 3 &&
+      i + 1 < photos.length &&
+      shapeOf(photos[i]) === "portrait" &&
+      shapeOf(photos[i + 1]) === "portrait";
+    out.push(pair ? [i, i + 1] : [i]);
+    if (pair) i++;
+  }
+  return out;
+}
+
 function scaleOf(photos: CategoryPhoto[], i: number, count: number): number {
   if (count !== 3 || shapeOf(photos[i]) === "landscape") return 1;
   const landscapes = photos
@@ -79,18 +96,31 @@ function scaleOf(photos: CategoryPhoto[], i: number, count: number): number {
   return Math.min(1, Math.sqrt(photos[i].width / photos[i].height / typical));
 }
 
-// Portatile: le foto in colonne, ognuna aggiunta alla colonna più corta
-// (contando le proporzioni e quanto è larga nella colonna), così le colonne
-// finiscono quasi pari e l'ordine resta da sinistra a destra, dall'alto in
-// basso
-function columns(photos: CategoryPhoto[], count: number): number[][] {
-  const cols: number[][] = Array.from({ length: count }, () => []);
-  const heights = new Array<number>(count).fill(0);
-  photos.forEach((photo, i) => {
+// quanto è alta una foto (o una coppia) nella colonna, in larghezze di
+// colonna, più lo spazio sotto (circa 24 px su 400)
+function heightOf(photos: CategoryPhoto[], unit: Unit, count: number): number {
+  const ratio = (i: number) => photos[i].width / photos[i].height;
+  const height =
+    unit.length === 2
+      ? 1 / (ratio(unit[0]) + ratio(unit[1]))
+      : scaleOf(photos, unit[0], count) / ratio(unit[0]);
+  return height + 0.06;
+}
+
+// Portatile: le foto in colonne, ognuna (o ogni coppia) aggiunta alla
+// colonna più corta, così le colonne finiscono quasi pari e l'ordine resta
+// da sinistra a destra, dall'alto in basso
+function columns(photos: CategoryPhoto[], count: number): Unit[][] {
+  const cols: Unit[][] = Array.from({ length: count }, () => []);
+  // le colonne partono già sfalsate (vedi .column nel CSS), in larghezze di
+  // colonna: con tre colonne 48% e 24%; con quattro 72, 24 e 48 px su una
+  // colonna di circa 300 px
+  const heights = count === 3 ? [0, 0.48, 0.24] : [0, 72, 24, 48].map((px) => px / 300);
+  for (const unit of units(photos, count)) {
     const shortest = heights.indexOf(Math.min(...heights));
-    cols[shortest].push(i);
-    heights[shortest] += (photo.height / photo.width) * scaleOf(photos, i, count);
-  });
+    cols[shortest].push(unit);
+    heights[shortest] += heightOf(photos, unit, count);
+  }
   return cols;
 }
 
@@ -192,20 +222,16 @@ export default function Gallery({ photos, label }: Props) {
   const info = current?.info ?? { details: [{ label: "Category", value: label }], text: [] };
 
   // una miniatura: la stessa nelle due impaginazioni
-  const thumb = (i: number) => (
+  const thumb = (i: number, scale = 1) => (
     <button
       key={photos[i].src}
       type="button"
       className={styles.thumb}
       // le proporzioni della foto: sul portatile nessuna foto è più alta
-      // dello schermo; --scale: quanto è larga nella colonna (vedi .thumb nel
-      // CSS e scaleOf); il telefono non le usa
-      style={
-        {
-          "--ratio": photos[i].width / photos[i].height,
-          "--scale": scaleOf(photos, i, columnCount(photos)),
-        } as CSSProperties
-      }
+      // dello schermo, e due verticali affiancate hanno la stessa altezza;
+      // --scale: quanto è larga nella colonna una verticale rimasta sola
+      // (vedi .thumb nel CSS e scaleOf); il telefono non le usa
+      style={{ "--ratio": photos[i].width / photos[i].height, "--scale": scale } as CSSProperties}
       onClick={(e) => {
         openerRef.current = e.currentTarget;
         show(i);
@@ -234,7 +260,7 @@ export default function Gallery({ photos, label }: Props) {
             data-kind={block.kind}
             data-side={block.kind === "offset" ? block.side : undefined}
           >
-            {block.items.map(thumb)}
+            {block.items.map((i) => thumb(i))}
           </div>
         ))}
       </div>
@@ -243,11 +269,20 @@ export default function Gallery({ photos, label }: Props) {
           delle due impaginazioni si vede, l'altra è nascosta dal CSS) */}
       <div
         className={styles.columns}
+        data-columns={columnCount(photos)}
         style={{ "--columns": columnCount(photos) } as CSSProperties}
       >
         {columns(photos, columnCount(photos)).map((column, c) => (
           <div key={c} className={styles.column}>
-            {column.map(thumb)}
+            {column.map((unit) =>
+              unit.length === 2 ? (
+                <div key={`duo-${photos[unit[0]].src}`} className={styles.duo}>
+                  {unit.map((i) => thumb(i))}
+                </div>
+              ) : (
+                thumb(unit[0], scaleOf(photos, unit[0], columnCount(photos)))
+              ),
+            )}
           </div>
         ))}
       </div>
