@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   // src/lib/ogImage.ts); qui quella di riserva, la foto del booking
   openGraph: openGraph(),
   title: {
-    default: "Elisa Massetti Photo | Photographer in Belgium",
+    default: "Elisa Massetti Photo",
     template: "%s | Elisa Massetti Photo",
   },
   description:
-    "Elisa Massetti, Italian photographer based in Belgium: natural, colourful photos of people, events and small businesses.",
+    "Images that make you look confident, natural and unforgettable: photos of people, events and small businesses by Elisa Massetti.",
 };
 
 export default function RootLayout({

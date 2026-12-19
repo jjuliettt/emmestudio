@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contacts" },
   openGraph: openGraph("contacts"),
   description:
-    "Get in touch with Elisa Massetti, photographer based in Belgium and open to work across Belgium.",
+    "Get in touch with Elisa Massetti to book a shoot or ask a question. Based in Antwerp, open to work across Belgium.",
 };
 
 export default function ContactsPage() {
