@@ -142,10 +142,12 @@ Trust the code where the handover differs:
   Session; Small Businesses Title, Client, Place, Focus and, on a few, one
   short line the photo can't show; Elisa's choice, December 2026; in those
   lines `|` marks where a new line may start, so it only breaks between
-  phrases, e.g. "Known for brownies, | they had just started | baking
-  cookies.", checked in Chrome and WebKit; Companies & Events have no title,
-  only Event / Host or Client / Place, a date only on specific events, and a
-  short line on a few; when the Info doesn't fit, as on landscape photos on
+  phrases, e.g. "Known for their brownies, | they had just started |
+  baking cookies.", checked in Chrome and WebKit; Companies & Events have a title too
+  (Elisa's choice, December 2026: the same in every category), except the
+  AUTO1 office portraits (Client / Session / Name, "not official enough"
+  with a title), then Event / Host or Client / Place, a date only on
+  specific events, and a short line on a few; when the Info doesn't fit, as on landscape photos on
   the phone, the blurred photo grows taller, `stretch` in `Gallery.tsx`), and
   hand-drawn arrows to the previous/next category with "Back to home"
   underneath (`src/components/CategoryNav/`).
