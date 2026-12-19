@@ -203,8 +203,9 @@ Trust the code where the handover differs:
   hero across the full width in three columns (vertical title at the bottom
   left, photo 2 with photo 3 overlapping and the sentence under it, the
   slideshow as the biggest photo) over a thin espresso line with
-  "Photographer based in Belgium" and a "View my portfolio" link (laptop
-  only); About with the greeting centred above, the photo left (the
+  "Photographer based in Belgium" and a "View my portfolio" link (on the
+  phone a lighter version since December 2026: only the link with the arrow,
+  smaller, on the right above the thin line); About with the greeting centred above, the photo left (the
   signature rising beside the greeting) and the text right, centred on the
   photo while closed and rising to its top edge when opened; covers and price packages three in a row (price boxes: the same space above and below on phone and laptop, names, hours and sentence on the same lines across the row; covers blur lightly and
   show "VIEW" in the middle on hover); the price-guide form's three fields

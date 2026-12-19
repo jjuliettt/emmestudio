@@ -243,9 +243,39 @@
   }
 }
 
-/* la riga in fondo: solo sul portatile */
+/* La riga in fondo. Sul telefono più leggera che sul portatile: solo il
+   link al portfolio con la freccia, a destra, sopra la riga sottile, larga
+   quanto le foto (dal bordo sinistro della foto 2, 2.2%, allo stesso
+   margine a destra) */
 .footline {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: var(--space-m) 2.2% 0;
+  padding-bottom: var(--space-s);
+  border-bottom: 1px solid var(--espresso);
+}
+
+/* "Photographer based in Belgium": solo sul portatile */
+.place {
   display: none;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.7rem;
+}
+
+.ctaArrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------------------------------------------
@@ -329,18 +359,16 @@
   .footline {
     grid-column: 2 / -1;
     grid-row: 3;
-    display: flex;
     justify-content: space-between;
     /* le due scritte sulla stessa linea di base */
     align-items: baseline;
     /* aria tra il fondo del blocco espresso e le scritte */
-    margin-top: var(--space-l);
-    padding-bottom: var(--space-s);
-    border-bottom: 1px solid var(--espresso);
+    margin: var(--space-l) 0 0;
   }
 
   /* Spectral maiuscolo piccolo, spaziato */
   .place {
+    display: inline;
     font-family: var(--font-main);
     font-weight: 300;
     text-transform: uppercase;
@@ -350,20 +378,12 @@
 
   /* grande quanto "Photographer based in Belgium" */
   .cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6em;
     font-size: 0.82rem;
   }
 
   .ctaArrow {
     width: 1.625rem;
     height: 1.625rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
     transition: transform 0.4s ease;
   }
 
