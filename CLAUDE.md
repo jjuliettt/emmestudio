@@ -144,7 +144,8 @@ Trust the code where the handover differs:
   Businesses, 64 Companies & Events, 1600 px, sRGB, no metadata), in an
   order chosen to mix shapes and sessions. The Home slideshow is no longer
   its own files: it shows every landscape category photo, interleaved by
-  category (`src/lib/heroSlides.ts`), and only keeps the previous, current
+  category (`src/lib/heroSlides.ts`), starting from the ceremony photo
+  `events-22.jpg` (`FIRST_SLIDE`, Elisa's choice, December 2026), and only keeps the previous, current
   and next photo in the page. It remembers where it was (in memory, and in
   sessionStorage for reloads): coming back to Home it continues with the
   next photo instead of starting over. Hero photos 2 and 3 are Elisa's choice
