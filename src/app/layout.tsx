@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   // src/lib/ogImage.ts); qui quella di riserva, la foto del booking
   openGraph: openGraph(),
   title: {
-    default: "Elisa Massetti Photo",
+    default: "Elisa Massetti | Photographer",
     template: "%s | Elisa Massetti Photo",
   },
   description:
