@@ -2,4 +2,4 @@ Title: Open door
 Client: Lauzas
 Place: Leuven, Belgium
 Focus: Atmosphere
-The door always open to everyone, keeping up with lively student Leuven.
+The door always open to everyone, | keeping up with | lively student Leuven.

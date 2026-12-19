@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { CategoryPhoto } from "@/lib/categoryPhotos";
 import styles from "./Gallery.module.css";
 
@@ -80,6 +80,20 @@ function columns(photos: CategoryPhoto[], count: number): number[][] {
 // schermo; si chiude con la X, toccando fuori dalla foto o con Esc. "Info"
 // sfoca la foto e ne mostra i dati (dal suo file di testo; se non c'è, la
 // categoria).
+// "Known for brownies, | they had just started baking cookies.": nel file di
+// testo "|" segna dove la riga può andare a capo. Ogni pezzo resta intero
+// (se da solo non entra, va a capo dentro di sé), così non si spezza mai a
+// metà di un pensiero, sul telefono come sul portatile
+function phrases(text: string) {
+  const parts = text.split(/\s*\|\s*/).filter(Boolean);
+  return parts.map((part, i) => (
+    <Fragment key={i}>
+      <span className={styles.phrase}>{part}</span>
+      {i < parts.length - 1 && " "}
+    </Fragment>
+  ));
+}
+
 export default function Gallery({ photos, label }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(false);
@@ -279,13 +293,13 @@ export default function Gallery({ photos, label }: Props) {
                     {info.details.map((detail) => (
                       <div key={detail.label}>
                         <dt>{detail.label}</dt>
-                        <dd>{detail.value}</dd>
+                        <dd>{phrases(detail.value)}</dd>
                       </div>
                     ))}
                   </dl>
                   {info.text.map((line) => (
                     <p key={line} className={styles.text}>
-                      {line}
+                      {phrases(line)}
                     </p>
                   ))}
                 </div>

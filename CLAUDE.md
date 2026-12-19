@@ -140,7 +140,10 @@ Trust the code where the handover differs:
   photo's name; see the README in `public/photos/`; a `Title:` line is
   shown in Tangerine above the details; Private People have Title, Name and
   Session; Small Businesses Title, Client, Place, Focus and, on a few, one
-  short line the photo can't show; Elisa's choice, December 2026), and
+  short line the photo can't show; Elisa's choice, December 2026; in those
+  lines `|` marks where a new line may start, so it only breaks between
+  phrases, e.g. "Known for brownies, | they had just started | baking
+  cookies.", checked in Chrome and WebKit), and
   hand-drawn arrows to the previous/next category with "Back to home"
   underneath (`src/components/CategoryNav/`).
 - Real category photos since 27 October 2026 (21 Private People, 9 Small

@@ -52,6 +52,14 @@ Name: Antonia
 Session: Emotions
 ```
 
+In a sentence (and in a long value), put `|` where the line may start
+again, so it never breaks in the middle of a phrase. Each piece between two
+`|` stays on one line whenever it fits, on the phone as on the laptop:
+
+```
+Known for brownies, | they had just started | baking cookies.
+```
+
 A photo without a `.txt` file still has the Info button, which then only
 shows its category. When you rename or renumber a photo, rename its `.txt`
 file too. Everything here is public, so
