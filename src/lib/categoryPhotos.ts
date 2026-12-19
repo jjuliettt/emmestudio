@@ -9,10 +9,12 @@ import path from "node:path";
 // Le informazioni di una foto (il pulsante "info" a schermo intero) stanno in
 // un file di testo con lo stesso nome: events-01.txt. Una riga
 // "Nome: valore" per ogni dato (Type: …, Setting: …, Date: …); le altre righe
-// sono il testo libero. Senza file, niente pulsante.
+// sono il testo libero. "Title: …" è il titolo della foto, scritto in
+// Tangerine sopra ai dati. Senza file, solo la categoria.
 const FOLDER = path.join(process.cwd(), "public", "photos");
 
 export type PhotoInfo = {
+  title?: string;
   details: { label: string; value: string }[];
   text: string[];
 };
@@ -47,10 +49,11 @@ function photoInfo(file: string): PhotoInfo | undefined {
     const line = raw.trim();
     if (!line) continue;
     const detail = line.match(/^([\p{L} &'’-]{1,24}):\s+(.+)$/u);
-    if (detail) info.details.push({ label: detail[1].trim(), value: detail[2].trim() });
+    if (detail && detail[1].trim().toLowerCase() === "title") info.title = detail[2].trim();
+    else if (detail) info.details.push({ label: detail[1].trim(), value: detail[2].trim() });
     else info.text.push(line);
   }
-  return info.details.length || info.text.length ? info : undefined;
+  return info.title || info.details.length || info.text.length ? info : undefined;
 }
 
 // Larghezza e altezza leggendo l'intestazione del file (JPEG, PNG, WebP):

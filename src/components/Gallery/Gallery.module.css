@@ -183,6 +183,17 @@
   cursor: pointer;
 }
 
+/* il titolo della foto: Tangerine come le altre parole scritte a mano, il
+   corpo delle minuscole alto circa quanto i dati sotto */
+.title {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1;
+  text-wrap: balance;
+}
+
 .details {
   display: flex;
   flex-direction: column;
