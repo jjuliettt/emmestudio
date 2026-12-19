@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/portfolio" },
   openGraph: openGraph("portfolio"),
   description:
-    "Private sessions, events and small businesses: a selection of photographs by Elisa Massetti, photographer in Belgium.",
+    "Private sessions, events and small businesses: a selection of photographs by Elisa Massetti.",
 };
 
 export default function PortfolioPage() {
