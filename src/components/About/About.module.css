@@ -16,10 +16,14 @@
 
 /* ---------- Saluto ---------- */
 
-/* Spectral maiuscolo piccolo, un po' sotto l'inizio della fascia (--space-m
-   + --space-s) e più vicino alla firma (--space-s, vedi .photo) */
+/* Spectral maiuscolo piccolo. Sul telefono le maiuscole stanno --space-m
+   sotto l'inizio della fascia, la stessa distanza che c'è sopra, tra la riga
+   del portfolio e la fascia (Elisa, dicembre 2026): text-box toglie lo
+   spazio sopra le maiuscole, così i 24 px si contano dalle lettere. Più
+   vicino alla firma (--space-s, vedi .photo) */
 .greeting {
-  margin: var(--space-s) 2.5rem 0;
+  margin: 0 2.5rem;
+  text-box: trim-start cap alphabetic;
   font-family: var(--font-main);
   font-weight: 300;
   text-transform: uppercase;
@@ -204,6 +208,8 @@
       0 var(--space-l);
     font-size: 0.85rem;
     line-height: 1.4;
+    /* sul portatile lo spazio di sempre */
+    text-box: normal;
   }
 
   /* la foto comincia --space-l sotto il saluto; la firma sale accanto */
