@@ -374,9 +374,10 @@
 
   /* nessuna foto più alta di circa quattro quinti dello schermo: si vede
      sempre intera senza scorrere (--ratio = larghezza / altezza, da
-     Gallery.tsx) */
+     Gallery.tsx). Le verticali tra tante orizzontali sono più strette della
+     colonna, al centro (--scale, da scaleOf in Gallery.tsx) */
   .thumb {
-    width: 100%;
+    width: calc(100% * var(--scale, 1));
     max-width: calc(78dvh * var(--ratio, 1));
   }
 

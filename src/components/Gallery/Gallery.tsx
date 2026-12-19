@@ -62,16 +62,34 @@ const columnCount = (photos: CategoryPhoto[]) =>
     ? 3
     : 4;
 
+// Portatile, con tre colonne (foto soprattutto orizzontali, come Companies &
+// Events): le orizzontali riempiono la colonna, le verticali no, altrimenti
+// sono più del doppio di un'orizzontale. Ogni verticale è larga quanto basta
+// per occupare la stessa superficie di un'orizzontale tipica (la mediana
+// della pagina): una 2:3 accanto a 3:2 viene larga due terzi della colonna
+// (Elisa, dicembre 2026). Con quattro colonne (soprattutto verticali) tutto
+// resta a tutta colonna
+function scaleOf(photos: CategoryPhoto[], i: number, count: number): number {
+  if (count !== 3 || shapeOf(photos[i]) === "landscape") return 1;
+  const landscapes = photos
+    .filter((photo) => shapeOf(photo) === "landscape")
+    .map((photo) => photo.width / photo.height)
+    .sort((a, b) => a - b);
+  const typical = landscapes[Math.floor(landscapes.length / 2)] ?? 1.5;
+  return Math.min(1, Math.sqrt(photos[i].width / photos[i].height / typical));
+}
+
 // Portatile: le foto in colonne, ognuna aggiunta alla colonna più corta
-// (contando le proporzioni), così le colonne finiscono quasi pari e l'ordine
-// resta da sinistra a destra, dall'alto in basso
+// (contando le proporzioni e quanto è larga nella colonna), così le colonne
+// finiscono quasi pari e l'ordine resta da sinistra a destra, dall'alto in
+// basso
 function columns(photos: CategoryPhoto[], count: number): number[][] {
   const cols: number[][] = Array.from({ length: count }, () => []);
   const heights = new Array<number>(count).fill(0);
   photos.forEach((photo, i) => {
     const shortest = heights.indexOf(Math.min(...heights));
     cols[shortest].push(i);
-    heights[shortest] += photo.height / photo.width;
+    heights[shortest] += (photo.height / photo.width) * scaleOf(photos, i, count);
   });
   return cols;
 }
@@ -180,8 +198,14 @@ export default function Gallery({ photos, label }: Props) {
       type="button"
       className={styles.thumb}
       // le proporzioni della foto: sul portatile nessuna foto è più alta
-      // dello schermo (vedi .thumb nel CSS)
-      style={{ "--ratio": photos[i].width / photos[i].height } as CSSProperties}
+      // dello schermo; --scale: quanto è larga nella colonna (vedi .thumb nel
+      // CSS e scaleOf); il telefono non le usa
+      style={
+        {
+          "--ratio": photos[i].width / photos[i].height,
+          "--scale": scaleOf(photos, i, columnCount(photos)),
+        } as CSSProperties
+      }
       onClick={(e) => {
         openerRef.current = e.currentTarget;
         show(i);
