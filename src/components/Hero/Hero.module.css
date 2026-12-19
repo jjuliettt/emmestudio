@@ -244,15 +244,15 @@
 }
 
 /* La riga in fondo. Sul telefono più leggera che sul portatile: solo il
-   link al portfolio con la freccia, a destra, sopra la riga sottile, larga
-   quanto le foto (dal bordo sinistro della foto 2, 2.2%, allo stesso
-   margine a destra), vicino alla foto più bassa */
+   link al portfolio con la freccia, a destra, appena sopra la riga sottile
+   (che fa da sottolineatura). La riga è corta e sta a destra: dal bordo
+   sinistro della foto 3 (32.8%) al bordo destro del blocco espresso dietro
+   lo slideshow (--block-offset dal bordo) */
 .footline {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin: var(--space-s) 2.2% 0;
-  padding-bottom: var(--space-s);
+  margin: var(--space-s) var(--block-offset) 0 32.8%;
   border-bottom: 1px solid var(--espresso);
 }
 
@@ -266,6 +266,8 @@
   align-items: center;
   gap: 0.6em;
   font-size: 0.7rem;
+  /* sul telefono la riga sotto basta: niente sottolineatura */
+  text-decoration: none;
 }
 
 .ctaArrow {
@@ -364,6 +366,7 @@
     align-items: baseline;
     /* aria tra il fondo del blocco espresso e le scritte */
     margin: var(--space-l) 0 0;
+    padding-bottom: var(--space-s);
   }
 
   /* Spectral maiuscolo piccolo, spaziato */
@@ -379,6 +382,7 @@
   /* grande quanto "Photographer based in Belgium" */
   .cta {
     font-size: 0.82rem;
+    text-decoration: underline;
   }
 
   .ctaArrow {
