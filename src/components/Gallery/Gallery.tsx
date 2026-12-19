@@ -274,6 +274,7 @@ export default function Gallery({ photos, label }: Props) {
               />
               {showInfo && (
                 <div className={styles.info} id="photo-info">
+                  {info.title && <p className={styles.title}>{info.title}</p>}
                   <dl className={styles.details}>
                     {info.details.map((detail) => (
                       <div key={detail.label}>

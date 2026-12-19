@@ -42,6 +42,16 @@ Date: May 2025
 Two days of talks and workshops with researchers from all over Europe.
 ```
 
+A `Title:` line is special: it is shown at the top, larger, in the script
+font (Tangerine), above the details. Private People use a short title (one
+to three words), then `Name:` and `Session:`, with no sentence:
+
+```
+Title: Fear
+Name: Antonia
+Session: Emotions
+```
+
 A photo without a `.txt` file still has the Info button, which then only
 shows its category. When you rename or renumber a photo, rename its `.txt`
 file too. Everything here is public, so

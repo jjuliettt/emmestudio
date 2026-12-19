@@ -137,7 +137,9 @@ Trust the code where the handover differs:
   `src/lib/portfolioCategories.ts`), a magazine-style photo layout chosen
   from each photo's shape (`src/components/Gallery/`), a cream full-screen
   view with an Info button (details from an optional `.txt` file with the
-  photo's name; see the README in `public/photos/`), and
+  photo's name; see the README in `public/photos/`; a `Title:` line is
+  shown in Tangerine above the details; Private People have Title, Name and
+  Session, Elisa's choice, December 2026), and
   hand-drawn arrows to the previous/next category with "Back to home"
   underneath (`src/components/CategoryNav/`).
 - Real category photos since 27 October 2026 (21 Private People, 9 Small
