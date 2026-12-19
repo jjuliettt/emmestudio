@@ -226,8 +226,8 @@ export default function Hero({ slides }: Props) {
         </p>
       </div>
 
-      {/* Solo sul portatile: la riga sottile in fondo, con dove lavoro a
-          sinistra e il portfolio a destra (sul telefono è nascosta) */}
+      {/* La riga sottile in fondo: sul portatile dove lavoro a sinistra e il
+          portfolio a destra; sul telefono solo il portfolio, più piccolo */}
       <div className={styles.footline}>
         <span className={styles.place}>Photographer based in Belgium</span>
         <Link href="/portfolio" className={`u-link ${styles.cta}`}>
