@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { CategoryPhoto } from "@/lib/categoryPhotos";
 import styles from "./Gallery.module.css";
 
@@ -99,6 +99,12 @@ export default function Gallery({ photos, label }: Props) {
   const [showInfo, setShowInfo] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
+  const fullRef = useRef<HTMLImageElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
+  // con le informazioni aperte: se non entrano nella foto (le orizzontali sul
+  // telefono, con i dati degli eventi), la foto sfocata si allunga in altezza
+  // quanto serve, tagliata ai lati come una copertina
+  const [stretch, setStretch] = useState<{ width: number; height: number } | null>(null);
 
   // cambiando foto, le informazioni si richiudono
   const show = (i: number | null) => {
@@ -111,6 +117,29 @@ export default function Gallery({ photos, label }: Props) {
     setShowInfo(false);
     setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length));
   };
+
+  useLayoutEffect(() => {
+    const img = fullRef.current;
+    const box = infoRef.current;
+    if (!showInfo || !img || !box) {
+      setStretch(null);
+      return;
+    }
+    // l'altezza del contenuto, dal primo all'ultimo pezzo più lo spazio
+    // sopra e sotto (scrollHeight non basta: il contenuto è centrato ed esce
+    // anche sopra). Misure senza la scala della sfocatura (offset)
+    const first = box.firstElementChild as HTMLElement | null;
+    const last = box.lastElementChild as HTMLElement | null;
+    if (!first || !last) return;
+    const pad = getComputedStyle(box);
+    const need = Math.ceil(
+      last.offsetTop + last.offsetHeight - first.offsetTop +
+        parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)
+    );
+    if (need > img.offsetHeight + 1) {
+      setStretch({ width: img.offsetWidth, height: need });
+    }
+  }, [showInfo, open]);
 
   // sul telefono si passa da una foto all'altra anche col dito
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -285,9 +314,15 @@ export default function Gallery({ photos, label }: Props) {
                 alt={alt(open)}
                 className={styles.full}
                 data-blurred={showInfo}
+                ref={fullRef}
+                style={
+                  stretch
+                    ? { width: stretch.width, height: stretch.height, maxHeight: "none", objectFit: "cover" }
+                    : undefined
+                }
               />
               {showInfo && (
-                <div className={styles.info} id="photo-info">
+                <div className={styles.info} id="photo-info" ref={infoRef}>
                   {info.title && <p className={styles.title}>{info.title}</p>}
                   <dl className={styles.details}>
                     {info.details.map((detail) => (
