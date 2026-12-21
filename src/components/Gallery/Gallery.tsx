@@ -1,7 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CategoryPhoto } from "@/lib/categoryPhotos";
+import { collage } from "./collage";
 import styles from "./Gallery.module.css";
 
 type Props = {
@@ -54,76 +55,6 @@ function layout(photos: CategoryPhoto[]): Block[] {
   return blocks;
 }
 
-// Portatile: quattro colonne, ma tre se almeno metà delle foto sono
-// orizzontali (in quattro colonne un'orizzontale viene piccola, alta due
-// terzi di una verticale)
-const columnCount = (photos: CategoryPhoto[]) =>
-  photos.filter((photo) => shapeOf(photo) === "landscape").length * 2 >= photos.length
-    ? 3
-    : 4;
-
-// Portatile, con tre colonne (foto soprattutto orizzontali, come Companies &
-// Events): una verticale a tutta colonna è più del doppio di un'orizzontale.
-// Due verticali di fila stanno affiancate nella stessa colonna, alla stessa
-// altezza, e insieme la riempiono come un'orizzontale (Elisa, dicembre 2026:
-// una verticale da sola e stretta lasciava troppo vuoto ai lati). Una
-// verticale rimasta sola è larga quanto basta per la superficie di
-// un'orizzontale tipica (la mediana della pagina). Con quattro colonne
-// (soprattutto verticali) ogni foto sta da sola, a tutta colonna
-type Unit = number[];
-
-function units(photos: CategoryPhoto[], count: number): Unit[] {
-  const out: Unit[] = [];
-  for (let i = 0; i < photos.length; i++) {
-    const pair =
-      count === 3 &&
-      i + 1 < photos.length &&
-      shapeOf(photos[i]) === "portrait" &&
-      shapeOf(photos[i + 1]) === "portrait";
-    out.push(pair ? [i, i + 1] : [i]);
-    if (pair) i++;
-  }
-  return out;
-}
-
-function scaleOf(photos: CategoryPhoto[], i: number, count: number): number {
-  if (count !== 3 || shapeOf(photos[i]) === "landscape") return 1;
-  const landscapes = photos
-    .filter((photo) => shapeOf(photo) === "landscape")
-    .map((photo) => photo.width / photo.height)
-    .sort((a, b) => a - b);
-  const typical = landscapes[Math.floor(landscapes.length / 2)] ?? 1.5;
-  return Math.min(1, Math.sqrt(photos[i].width / photos[i].height / typical));
-}
-
-// quanto è alta una foto (o una coppia) nella colonna, in larghezze di
-// colonna, più lo spazio sotto (circa 24 px su 400)
-function heightOf(photos: CategoryPhoto[], unit: Unit, count: number): number {
-  const ratio = (i: number) => photos[i].width / photos[i].height;
-  const height =
-    unit.length === 2
-      ? 1 / (ratio(unit[0]) + ratio(unit[1]))
-      : scaleOf(photos, unit[0], count) / ratio(unit[0]);
-  return height + 0.06;
-}
-
-// Portatile: le foto in colonne, ognuna (o ogni coppia) aggiunta alla
-// colonna più corta, così le colonne finiscono quasi pari e l'ordine resta
-// da sinistra a destra, dall'alto in basso
-function columns(photos: CategoryPhoto[], count: number): Unit[][] {
-  const cols: Unit[][] = Array.from({ length: count }, () => []);
-  // le colonne partono già sfalsate (vedi .column nel CSS), in larghezze di
-  // colonna: con tre colonne 48% e 24%; con quattro 72, 24 e 48 px su una
-  // colonna di circa 300 px
-  const heights = count === 3 ? [0, 0.48, 0.24] : [0, 72, 24, 48].map((px) => px / 300);
-  for (const unit of units(photos, count)) {
-    const shortest = heights.indexOf(Math.min(...heights));
-    cols[shortest].push(unit);
-    heights[shortest] += heightOf(photos, unit, count);
-  }
-  return cols;
-}
-
 // Foto nelle loro proporzioni, mai tagliate. Un tocco apre la foto a tutto
 // schermo; si chiude con la X, toccando fuori dalla foto o con Esc. "Info"
 // sfoca la foto e ne mostra i dati (dal suo file di testo; se non c'è, la
@@ -154,6 +85,13 @@ export default function Gallery({ photos, label }: Props) {
   // quanto serve, tagliata ai lati come una copertina
   const [stretch, setStretch] = useState<{ width: number; height: number } | null>(null);
 
+  // le posizioni sul portatile, calcolate una volta sola
+  const spread = useMemo(() => collage(photos), [photos]);
+
+  // l'ordine di ‹ e ›: quello che si vede nell'impaginazione da cui si è
+  // aperta la foto (sul portatile le foto non sono in ordine di numero)
+  const sequence = useRef<number[]>(photos.map((_, i) => i));
+
   // cambiando foto, le informazioni si richiudono
   const show = (i: number | null) => {
     setShowInfo(false);
@@ -161,9 +99,14 @@ export default function Gallery({ photos, label }: Props) {
   };
 
   // la foto dopo (1) o prima (-1), in giro: dopo l'ultima torna la prima
+  const move = (i: number | null, by: number) => {
+    if (i === null) return i;
+    const s = sequence.current;
+    return s[(s.indexOf(i) + by + s.length) % s.length];
+  };
   const step = (by: number) => {
     setShowInfo(false);
-    setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length));
+    setOpen((i) => move(i, by));
   };
 
   useLayoutEffect(() => {
@@ -203,9 +146,7 @@ export default function Gallery({ photos, label }: Props) {
         setOpen(null);
       }
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        const by = e.key === "ArrowRight" ? 1 : -1;
-        setShowInfo(false);
-        setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length));
+        step(e.key === "ArrowRight" ? 1 : -1);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -217,23 +158,22 @@ export default function Gallery({ photos, label }: Props) {
   }, [open, photos.length]);
 
   const alt = (i: number) => `${label}, photo ${i + 1}`;
+  const byNumber = photos.map((_, i) => i);
+  const laptopOrder = spread.items.map((p) => p.i);
   const current = open === null ? null : photos[open];
   // senza il file di testo della foto, almeno la categoria
   const info = current?.info ?? { details: [{ label: "Category", value: label }], text: [] };
 
-  // una miniatura: la stessa nelle due impaginazioni
-  const thumb = (i: number, scale = 1) => (
+  // una miniatura: la stessa nelle due impaginazioni; order: l'ordine in
+  // cui la si vede, per ‹ e ›
+  const thumb = (i: number, order: number[]) => (
     <button
       key={photos[i].src}
       type="button"
       className={styles.thumb}
-      // le proporzioni della foto: sul portatile nessuna foto è più alta
-      // dello schermo, e due verticali affiancate hanno la stessa altezza;
-      // --scale: quanto è larga nella colonna una verticale rimasta sola
-      // (vedi .thumb nel CSS e scaleOf); il telefono non le usa
-      style={{ "--ratio": photos[i].width / photos[i].height, "--scale": scale } as CSSProperties}
       onClick={(e) => {
         openerRef.current = e.currentTarget;
+        sequence.current = order;
         show(i);
       }}
       aria-label={`Open ${alt(i)}`}
@@ -260,29 +200,22 @@ export default function Gallery({ photos, label }: Props) {
             data-kind={block.kind}
             data-side={block.kind === "offset" ? block.side : undefined}
           >
-            {block.items.map((i) => thumb(i))}
+            {block.items.map((i) => thumb(i, byNumber))}
           </div>
         ))}
       </div>
 
-      {/* portatile: quattro colonne sfalsate su tutta la larghezza (solo una
-          delle due impaginazioni si vede, l'altra è nascosta dal CSS) */}
-      <div
-        className={styles.columns}
-        data-columns={columnCount(photos)}
-        style={{ "--columns": columnCount(photos) } as CSSProperties}
-      >
-        {columns(photos, columnCount(photos)).map((column, c) => (
-          <div key={c} className={styles.column}>
-            {column.map((unit) =>
-              unit.length === 2 ? (
-                <div key={`duo-${photos[unit[0]].src}`} className={styles.duo}>
-                  {unit.map((i) => thumb(i))}
-                </div>
-              ) : (
-                thumb(unit[0], scaleOf(photos, unit[0], columnCount(photos)))
-              ),
-            )}
+      {/* portatile: le foto sparse sulla pagina (collage.ts), dall'alto in
+          basso; solo una delle due impaginazioni si vede, l'altra è nascosta
+          dal CSS */}
+      <div className={styles.collage} style={{ aspectRatio: `100 / ${spread.height}` }}>
+        {spread.items.map((p) => (
+          <div
+            key={photos[p.i].src}
+            className={styles.spot}
+            style={{ "--x": p.x, "--y": p.y, "--w": p.w } as CSSProperties}
+          >
+            {thumb(p.i, laptopOrder)}
           </div>
         ))}
       </div>
