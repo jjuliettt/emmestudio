@@ -210,12 +210,14 @@ Trust the code where the handover differs:
   signature rising beside the greeting) and the text right, centred on the
   photo while closed and rising to its top edge when opened; covers and price packages three in a row (price boxes: the same space above and below on phone and laptop, names, hours and sentence on the same lines across the row; covers blur lightly and
   show "VIEW" in the middle on hover); the price-guide form's three fields
-  in a row, like the Contacts form in two columns; category photos in four staggered
-  columns across the page (three when at least half the photos are
-  horizontal, as on Companies & Events, where two vertical photos in a row
-  sit side by side in one column, as wide together as a horizontal photo,
-  a lone one narrower with the same area, and the three columns start a
-  third of a photo apart so edges never line up: `units`/`scaleOf` in
-  `Gallery.tsx`, Elisa, December 2026; 24 px between photos) (never taller than about 80% of the screen), with
+  in a row, like the Contacts form in two columns; category photos placed loosely across the page
+  (`src/components/Gallery/collage.ts`, Elisa's choice, December 2026: she
+  disliked perfect columns with the same spacing everywhere, and likes the
+  photos all the same size): every photo has the same area (on Companies &
+  Events a vertical photo is as tall as a horizontal one is wide), in three
+  soft lanes (four when most photos are vertical) where each photo leans
+  left or right and the gaps below vary from 24 to 59 px; the rarer shape is
+  spread evenly through the page, not in pairs; the full-screen ‹ › follow
+  the order on screen (never taller than about 80% of the screen), with
   "Info" to the right of the full-screen photo; the booking photo as wide as
   the page with a horizontal box.

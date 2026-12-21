@@ -1,13 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CategoryPhoto } from "@/lib/categoryPhotos";
-import { collage, type Style } from "./collage";
+import { collage } from "./collage";
 import styles from "./Gallery.module.css";
-
-// PROVA (dicembre 2026): due impaginazioni da far scegliere a Elisa,
-// ?option=1 o 2 nell'indirizzo; quella scelta resta, l'altra si toglie
-const OPTIONS: Record<string, Style> = { "1": "gentle", "2": "free" };
 
 type Props = {
   photos: CategoryPhoto[];
@@ -89,12 +85,8 @@ export default function Gallery({ photos, label }: Props) {
   // quanto serve, tagliata ai lati come una copertina
   const [stretch, setStretch] = useState<{ width: number; height: number } | null>(null);
 
-  const [style, setStyle] = useState<Style>("gentle");
-  useEffect(() => {
-    const option = new URLSearchParams(window.location.search).get("option");
-    if (option && OPTIONS[option]) setStyle(OPTIONS[option]);
-  }, []);
-  const spread = collage(photos, style);
+  // le posizioni sul portatile, calcolate una volta sola
+  const spread = useMemo(() => collage(photos), [photos]);
 
   // l'ordine di ‹ e ›: quello che si vede nell'impaginazione da cui si è
   // aperta la foto (sul portatile le foto non sono in ordine di numero)

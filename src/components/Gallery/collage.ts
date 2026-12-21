@@ -11,7 +11,6 @@ import type { CategoryPhoto } from "@/lib/categoryPhotos";
 
 export type Placed = { i: number; x: number; y: number; w: number; h: number };
 export type Collage = { items: Placed[]; height: number };
-export type Style = "gentle" | "free";
 
 const ratioOf = (photo: CategoryPhoto) => photo.width / photo.height;
 const isLandscape = (photo: CategoryPhoto) => ratioOf(photo) > 1.1;
@@ -63,16 +62,16 @@ function lowest(placed: Placed[], x: number, w: number, gh: number, gv: number) 
   return y;
 }
 
-// Le impostazioni delle due prove: quanto posto in più c'è in ogni fila per
-// spostare le foto (oggi nessuno: tre orizzontali al 32% sono a filo) e gli
-// spazi tra una foto e quella sotto, sempre diversi
-const SETTINGS: Record<Style, { slack: number; gaps: number[] }> = {
-  // appena più piccole di oggi (circa 400 px su 430 a 1440 px di schermo):
-  // si spostano fino a circa 85 px
-  gentle: { slack: 6.4, gaps: [1.8, 2.8, 2.2, 3.8, 1.8, 3.2, 2.5, 4.4] },
-  // un po' più piccole (circa 385 px): si spostano fino a circa 145 px
-  free: { slack: 10.9, gaps: [1.8, 3.4, 2.4, 4.6, 2.0, 3.8, 2.8, 5.2] },
-};
+// Quanto posto in più c'è in ogni fila per spostare le foto: a tre per fila
+// al 32% erano a filo, senza posto; così sono appena più piccole (circa 400
+// px invece di 430 a 1440 px di schermo) e si spostano fino a circa 85 px.
+// Elisa ha scelto questa tra due prove, dicembre 2026 (l'altra, più libera,
+// le faceva un po' più piccole)
+const SLACK = 6.4;
+
+// gli spazi tra una foto e quella sotto, sempre diversi (da 24 a 59 px a
+// 1440)
+const GAPS = [1.8, 2.8, 2.2, 3.8, 1.8, 3.2, 2.5, 4.4];
 
 // spazio minimo tra due foto affiancate (24 px a 1440)
 const GAP = 1.8;
@@ -95,13 +94,12 @@ const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floo
 // riempiono la loro corsia). Ogni foto va nella corsia più corta e lì si
 // sposta a destra o a sinistra (LEAN), nel posto più in alto che non tocca
 // le foto vicine; gli spazi sotto cambiano sempre (gaps)
-function scatter(photos: CategoryPhoto[], order: number[], style: Style): Collage {
-  const { slack, gaps } = SETTINGS[style];
+function scatter(photos: CategoryPhoto[], order: number[]): Collage {
   const land = photos.filter(isLandscape).map(ratioOf);
   const port = photos.filter((photo) => !isLandscape(photo)).map(ratioOf);
   const lanes = land.length * 2 >= photos.length ? 3 : 4;
   const typical = median(lanes === 3 ? land : port);
-  const width = (100 - slack - (lanes - 1) * GAP) / lanes;
+  const width = (100 - SLACK - (lanes - 1) * GAP) / lanes;
   const bottoms = [0, 3.5, 1.5, 2.5].slice(0, lanes);
   const turns = bottoms.map(() => 0);
   const placed: Placed[] = [];
@@ -109,10 +107,10 @@ function scatter(photos: CategoryPhoto[], order: number[], style: Style): Collag
     // mai più larga della corsia: un'orizzontale tra tante verticali
     // (Private People) resta larga quanto la corsia, come oggi
     const { w, h } = size(photos[i], width, typical, width);
-    const gv = gaps[k % gaps.length];
+    const gv = GAPS[k % GAPS.length];
     const lane = bottoms.indexOf(Math.min(...bottoms));
     const from = lane * (width + GAP);
-    const room = width + slack - w;
+    const room = width + SLACK - w;
     const want = from + LEAN[lane][turns[lane]++ % LEAN[lane].length] * room;
     let best = { x: want, y: 0, score: Infinity };
     for (let x = from; x <= from + room + 0.001; x += 0.25) {
@@ -126,8 +124,8 @@ function scatter(photos: CategoryPhoto[], order: number[], style: Style): Collag
   return { items: placed, height: Math.max(...placed.map((p) => p.y + p.h)) };
 }
 
-export function collage(photos: CategoryPhoto[], style: Style): Collage {
-  const result = scatter(photos, spreadOrder(photos), style);
+export function collage(photos: CategoryPhoto[]): Collage {
+  const result = scatter(photos, spreadOrder(photos));
   // dall'alto in basso, come si guardano (anche per ‹ › e per il tasto Tab)
   result.items.sort((a, b) => a.y - b.y || a.x - b.x);
   return result;
