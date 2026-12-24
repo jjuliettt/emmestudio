@@ -208,7 +208,7 @@ export default function PriceGuideForm() {
       {quote && (
         <div className={styles.quoteFields}>
           <p className={styles.quoteIntro}>
-            A few details about your event, so I can prepare your quote.
+            A few details about your project, so I can prepare your quote.
           </p>
           {QUOTE_FIELDS.map((f) => (
             <Field
