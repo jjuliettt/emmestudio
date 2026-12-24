@@ -148,7 +148,9 @@ Trust the code where the handover differs:
   AUTO1 office portraits (Client / Session, "not official enough"
   with a title), and no names of the people in the photos (Elisa's choice,
   24 December 2026; only Rector Popiel, a public figure, stays), then Event / Host or Client / Place, a date only on
-  specific events, and a short line on a few; when the Info doesn't fit, as on landscape photos on
+  specific events, and a short line about the event on every photo of that
+  event (Elisa's choice, 24 December 2026: a visitor may open only the
+  fourth photo), followed on a few by a line about that photo; when the Info doesn't fit, as on landscape photos on
   the phone, the blurred photo grows taller, `stretch` in `Gallery.tsx`), and
   hand-drawn arrows to the previous/next category with "Back to home"
   underneath (`src/components/CategoryNav/`).

@@ -56,6 +56,15 @@ Companies & Events never name the people in the photo (Elisa's choice,
 December 2026): say the client and the session, or the person's role. The
 only exception is a public figure at an official ceremony.
 
+Every photo of the same event has the same short text about the event, so
+each one makes sense opened by itself (Elisa's choice, December 2026). If a
+photo also has its own line, it comes after, on a line of its own:
+
+```
+AUTO1 invited its best | business clients to the race.
+A sales manager at AUTO1, | with clients.
+```
+
 In a sentence (and in a long value), put `|` where the line may start
 again, so it never breaks in the middle of a phrase. Each piece between two
 `|` stays on one line whenever it fits, on the phone as on the laptop:
