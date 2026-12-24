@@ -183,7 +183,10 @@ Trust the code where the handover differs:
   answer with her own quote. Preview locally at
   `/api/price-guide/preview?category=…&name=…`.
 - The quote email (December 2026) for Companies & Events requests: the
-  form sends Elisa the event details and the client a confirmation; then
+  form sends Elisa the details and the client a confirmation (the wording
+  also fits work that isn't an event, such as team or LinkedIn photos;
+  budget is required, how long is optional: Elisa's choice, 24 December
+  2026); then
   Elisa decides the price and tells Claude, and Claude fills in the fixed
   template (`src/lib/quoteEmail.ts`, same design as the price guides:
   "Your quote", an espresso box with the price, "What's included", optional
