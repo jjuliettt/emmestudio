@@ -52,6 +52,10 @@ Name: Antonia
 Session: Emotions
 ```
 
+Companies & Events never name the people in the photo (Elisa's choice,
+December 2026): say the client and the session, or the person's role. The
+only exception is a public figure at an official ceremony.
+
 In a sentence (and in a long value), put `|` where the line may start
 again, so it never breaks in the middle of a phrase. Each piece between two
 `|` stays on one line whenever it fits, on the phone as on the laptop:
