@@ -72,9 +72,11 @@ export function quoteEmail(
   const firstName = properName(quote.firstName);
   // la data non va mai a capo a metà ("14 May 2027" sempre insieme)
   const date = quote.date.replace(/ /g, "\u00a0");
+  // "Team day" → "team day", ma "LinkedIn photos" tiene le sue maiuscole
+  const what = quote.event.replace(/\b[A-Z][a-z]*\b/g, (word) => word.toLowerCase());
   const intro =
     quote.intro ??
-    `Thank you for telling me about your ${quote.event.toLowerCase()} on ${date} in ${quote.location}. Here is my quote, made around what you need.`;
+    `Thank you for telling me about your ${what} on ${date} in ${quote.location}. Here is my quote, made around what you need.`;
   const sections: EmailSection[] = [
     {
       label: quote.company,
@@ -94,7 +96,7 @@ export function quoteEmail(
 
   const html = clientEmailHtml({
     firstName,
-    preheader: `Your quote for the ${quote.event.toLowerCase()} on ${quote.date}: ${quote.price}.`,
+    preheader: `Your quote for the ${what} on ${quote.date}: ${quote.price}.`,
     titleWidth: TITLE_WIDTH,
     titleAlt: "Companies & Events",
     kicker: KICKER,

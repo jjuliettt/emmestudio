@@ -27,9 +27,9 @@ export const QUOTE_FIELDS = [
   { key: "company", label: "Company name", required: true, placeholder: "" },
   {
     key: "eventType",
-    label: "Type of event",
+    label: "Type of event or shoot",
     required: true,
-    placeholder: "e.g. conference, team day",
+    placeholder: "e.g. conference, LinkedIn photos",
   },
   {
     key: "date",

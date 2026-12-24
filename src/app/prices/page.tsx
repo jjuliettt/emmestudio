@@ -42,6 +42,18 @@ const FAQ = [
 ];
 
 // Righe centrate, una frase per riga
+// Companies & Events non è solo eventi (anche ritratti e foto per LinkedIn):
+// ogni voce con la maiuscola, e la riga va a capo solo tra una voce e l'altra
+const COMPANY_WORK = [
+  "Conferences",
+  "Team days",
+  "Product launches",
+  "Team portraits",
+  "LinkedIn photos",
+]
+  .map((item) => item.replace(/ /g, "\u00a0"))
+  .join("\u00a0· ");
+
 function Lines({ lines, className }: { lines: string[]; className?: string }) {
   return (
     <div className={`${styles.lines} ${className ?? ""}`}>
@@ -196,16 +208,12 @@ export default function PricesPage() {
 
         <Lines
           lines={[
-            "Every company and event is different. Tell me about your event, how long it lasts and your budget, and I'll build a quote that fits.",
+            "Every company and event is different. Tell me what you have in mind, how long you'll need me and your budget, and I'll build a quote that fits.",
           ]}
         />
-        <Lines
-          lines={[
-            "Conferences · team days · product launches · team portraits and LinkedIn photos.",
-          ]}
-        />
+        <Lines lines={[COMPANY_WORK]} />
         <GuideLink category="companies-events" className={styles.button}>
-          Tell me about your event
+          Tell me about your project
         </GuideLink>
       </section>
 

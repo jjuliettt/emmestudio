@@ -158,7 +158,7 @@ const TEXT: Record<GuideCategory, CategoryText> = {
         ],
       },
     ],
-    next: "Thank you for telling me about your event. I'll go through your details and come back to you soon with a quote that fits. If there's anything you'd like to add in the meantime, simply reply to this email.",
+    next: "Thank you for telling me about your project. I'll go through your details and come back to you soon with a quote that fits. If there's anything you'd like to add in the meantime, simply reply to this email.",
   },
 };
 
