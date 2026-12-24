@@ -22,26 +22,35 @@ export type GuideCategory = (typeof GUIDE_CATEGORIES)[number]["value"];
 export const QUOTE_CATEGORY: GuideCategory = "companies-events";
 
 // I campi in più per il preventivo: chiave, etichetta, obbligatorio e
-// segnaposto. Stesso ordine nel modulo e nell'email a Elisa.
+// segnaposto. Stesso ordine nel modulo e nell'email a Elisa. Vanno bene anche
+// per chi non ha un evento (foto del team, dell'ufficio, per LinkedIn): prima
+// gli obbligatori, budget compreso (le serve per il preventivo, dicembre
+// 2026), poi quelli che dipendono dal lavoro, come la durata.
 export const QUOTE_FIELDS = [
   { key: "company", label: "Company name", required: true, placeholder: "" },
   {
     key: "eventType",
     label: "Type of event or shoot",
     required: true,
-    placeholder: "e.g. conference, LinkedIn photos",
+    placeholder: "e.g. conference, team photos",
   },
   {
     key: "date",
     label: "Date",
     required: true,
-    placeholder: "e.g. 14 May, or spring 2027",
+    placeholder: "e.g. 14 May, or flexible",
   },
-  { key: "location", label: "Location", required: true, placeholder: "City or venue" },
+  {
+    key: "location",
+    label: "Location",
+    required: true,
+    placeholder: "City, venue or office",
+  },
+  { key: "budget", label: "Budget", required: true, placeholder: "e.g. €800 to €1,200" },
   {
     key: "duration",
     label: "How long",
-    required: true,
+    required: false,
     placeholder: "e.g. 3 hours, a full day",
   },
   { key: "guests", label: "Number of people", required: false, placeholder: "Roughly" },
@@ -49,9 +58,8 @@ export const QUOTE_FIELDS = [
     key: "needs",
     label: "What you need",
     required: false,
-    placeholder: "e.g. speakers, team portraits",
+    placeholder: "e.g. portraits, office photos",
   },
-  { key: "budget", label: "Budget", required: false, placeholder: "e.g. €800 to €1,200" },
   { key: "message", label: "Anything else", required: false, placeholder: "" },
 ] as const;
 
