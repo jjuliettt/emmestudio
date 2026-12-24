@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
             {/* la parentesi va a capo tutta insieme, mai "not applicable)." da sola */}
             VAT: exempt, small enterprise scheme (VAT{"\u00A0"}not{"\u00A0"}applicable).
             <br />
-            Email: <a href={`mailto:${EMAIL}`} className={styles.link}>{EMAIL}</a>.
+            Email: <a href={`mailto:${EMAIL}`} className={styles.link}>{EMAIL}</a>
             <br />
             Phone: +32 492 83 61 90.
           </p>
