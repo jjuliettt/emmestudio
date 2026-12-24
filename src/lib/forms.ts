@@ -24,8 +24,8 @@ export const QUOTE_CATEGORY: GuideCategory = "companies-events";
 // I campi in più per il preventivo: chiave, etichetta, obbligatorio e
 // segnaposto. Stesso ordine nel modulo e nell'email a Elisa. Vanno bene anche
 // per chi non ha un evento (foto del team, dell'ufficio, per LinkedIn): prima
-// gli obbligatori, budget compreso (le serve per il preventivo, dicembre
-// 2026), poi quelli che dipendono dal lavoro, come la durata.
+// gli obbligatori, compresi quante persone e il budget (le servono per il
+// preventivo, dicembre 2026), poi quelli facoltativi, come luogo e durata.
 export const QUOTE_FIELDS = [
   { key: "company", label: "Company name", required: true, placeholder: "" },
   {
@@ -41,19 +41,24 @@ export const QUOTE_FIELDS = [
     placeholder: "e.g. 14 May, or flexible",
   },
   {
-    key: "location",
-    label: "Location",
+    key: "guests",
+    label: "Number of people",
     required: true,
-    placeholder: "City, venue or office",
+    placeholder: "Roughly, e.g. 20",
   },
   { key: "budget", label: "Budget", required: true, placeholder: "e.g. €800 to €1,200" },
+  {
+    key: "location",
+    label: "Location",
+    required: false,
+    placeholder: "City, venue or office",
+  },
   {
     key: "duration",
     label: "How long",
     required: false,
     placeholder: "e.g. 3 hours, a full day",
   },
-  { key: "guests", label: "Number of people", required: false, placeholder: "Roughly" },
   {
     key: "needs",
     label: "What you need",
